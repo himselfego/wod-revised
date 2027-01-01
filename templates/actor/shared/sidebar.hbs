@@ -1,5 +1,13 @@
 <aside class="wod-sidebar">
   <div class="wod-portrait{{#unless hasPortrait}} is-empty{{/unless}}" style="--wod-wound: {{woundVignette}}">
+    {{#unless hasPortrait}}
+    <span class="wod-portrait__placeholder" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="8.5" r="3.5" />
+        <path d="M5.5 20c.8-3.6 3.2-5.5 6.5-5.5s5.7 1.9 6.5 5.5" />
+      </svg>
+    </span>
+    {{/unless}}
     <img
       src="{{actor.img}}"
       alt="{{actor.name}}"

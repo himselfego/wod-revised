@@ -2,6 +2,7 @@ import type { RollKind } from '../config';
 import type { WodActorSheet } from '../sheets/wod-sheet';
 import type { ModifierChoice } from './modifiers';
 
+import constant from 'lodash/constant';
 import filter from 'lodash/filter';
 import find from 'lodash/find';
 import isEmpty from 'lodash/isEmpty';
@@ -9,6 +10,7 @@ import isNil from 'lodash/isNil';
 import map from 'lodash/map';
 import reject from 'lodash/reject';
 import some from 'lodash/some';
+import times from 'lodash/times';
 
 import { difficultiesFor, DIFFICULTY_DEFAULT, isDifficulty } from '../config';
 import {
@@ -27,6 +29,7 @@ import { hasUnskilledKnowledge, resolveUnskilled, shouldShowSkillPenalty } from 
 import { rollWoundForPool } from './wound';
 
 const ROLL_BAR_TEMPLATE = 'systems/wod-revised/templates/actor/shared/roll-bar.hbs';
+const MAX_POOL_PIPS = 12;
 
 interface RollBarState {
   adjust: number;
@@ -43,6 +46,7 @@ interface RollBarState {
 }
 
 const barStates = new WeakMap<object, RollBarState>();
+const renderSequences = new WeakMap<object, number>();
 
 const createBarState = (): RollBarState => ({
   adjust: 0,
@@ -297,6 +301,7 @@ const computeBarSnapshot = (
     formulaTitle: view.formula,
     hasActiveCount: activeCount > 0,
     hasEffectiveDiffBadge: view.effectiveDifficulty !== state.difficulty,
+    hasMorePips: !rules.wound.blocked && view.poolTotal > MAX_POOL_PIPS,
     hasUnskilledKnowledge: hasKnowledgeOverrideToggle(rules),
     ignoresWoundsBadge: hasWoundImmunityBadge(actor, rules.parts, rules.wound.penalty, view.ignoresWounds),
     isDrawerOpen: state.isDrawerOpen,
@@ -304,6 +309,7 @@ const computeBarSnapshot = (
     isSoak: rules.isSoak,
     isUnskilledBlocked,
     isUnskilledKnowledgeAllowed: state.isUnskilledKnowledgeAllowed,
+    poolPips: rules.wound.blocked ? [] : times(Math.min(MAX_POOL_PIPS, Math.max(0, view.poolTotal)), constant(true)),
     shouldShowSkillPenalty: shouldShowBarSkillPenalty(rules, state.difficulty),
     specializations: resolveBarSpecializations(actor, keys, rules.canUseSpec, rules.spec?.id),
     visible: state.isManualOpen || keys.size > 0,
@@ -330,6 +336,10 @@ const renderRollBar = async (sheet: WodActorSheet, keys: ReadonlySet<string>): P
     trigger.classList.toggle('is-active', isVisible);
   }
 
+  const sequence = (renderSequences.get(sheet) ?? 0) + 1;
+
+  renderSequences.set(sheet, sequence);
+
   if (!isVisible) {
     dock.replaceChildren();
 
@@ -337,8 +347,13 @@ const renderRollBar = async (sheet: WodActorSheet, keys: ReadonlySet<string>): P
   }
 
   const context = computeBarSnapshot(sheet.document, keys, state);
+  const html = await foundry.applications.handlebars.renderTemplate(ROLL_BAR_TEMPLATE, context);
 
-  dock.innerHTML = await foundry.applications.handlebars.renderTemplate(ROLL_BAR_TEMPLATE, context);
+  if (renderSequences.get(sheet) !== sequence || !dock.isConnected) {
+    return;
+  }
+
+  dock.innerHTML = html;
 };
 
 const handleModifierStep = (

@@ -83,11 +83,12 @@ const SheetBase = foundry.applications.api.HandlebarsApplicationMixin(
 const CORE_TRACK_SYSTEM_KEYS = ['abilities', 'attributes', 'health', 'willpower'];
 
 /*
- * Компоновка «Досье-Хроника»: левая колонка 224px + зазор 20px + 3 книжных столбца.
+ * Компоновка «Досье-Хроника»: левая колонка 216px + зазор 16px + 3 книжных столбца.
+ * 1140px гарантирует полную ширину самых длинных русских способностей без «…».
  * При 6–10 точках Старейшин добавляем шаг 11px (9px точка + 2px зазор) на столбец.
  */
 const ELDER_DOT_STEP_PX = 11;
-const SHEET_MIN_WIDTH_FIVE_DOTS = 1040;
+const SHEET_MIN_WIDTH_FIVE_DOTS = 1140;
 const TRAIT_COLUMNS = 3;
 
 const actorSheetMinWidth = (dots: number = TRAIT_MAX): number => (
@@ -885,7 +886,7 @@ abstract class WodActorSheet extends SheetBase {
     },
     classes: ['wod-revised', 'sheet', 'actor'],
     form: { submitOnChange: true },
-    position: { height: 820, width: actorSheetMinWidth() },
+    position: { height: 800, width: actorSheetMinWidth() },
     window: { resizable: true },
   };
 

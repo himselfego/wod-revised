@@ -6,6 +6,12 @@
         {{#if formula}}{{formula}}{{else}}{{localize "WOD.Roll.manualHint"}}{{/if}}
       </div>
       <div class="wod-roll-bar__meta">
+        {{#if poolPips.length}}
+        <span class="wod-roll-bar__pips" aria-hidden="true">
+          {{#each poolPips}}<span class="wod-roll-bar__pip"></span>{{/each}}
+          {{#if hasMorePips}}<span class="wod-roll-bar__pip-more">+</span>{{/if}}
+        </span>
+        {{/if}}
         <span class="wod-roll-bar__dice">{{#if isIncapacitated}}{{localize "WOD.Health.incapacitated"}}{{else}}{{poolTotal}}d10{{/if}}</span>
         {{#if isSoak}}
         <span class="wod-roll-bar__badge is-spec">{{localize "WOD.Field.soak"}}</span>
