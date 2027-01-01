@@ -9,7 +9,7 @@ import { WodTrackElement } from './wod-track';
  */
 export class WodWillpowerElement extends WodTrackElement {
   public static get observedAttributes(): string[] {
-    return ['permanent', 'temporary'];
+    return ['layout', 'permanent', 'temporary'];
   }
 
   protected override onPointer(index: number, button: 'left' | 'right'): void {
@@ -19,9 +19,44 @@ export class WodWillpowerElement extends WodTrackElement {
   protected override paint(): void {
     const permanent = this.#permanent();
     const temporary = this.#temporary();
+    const isSidebar = this.getAttribute('layout') === 'sidebar';
 
     this.replaceChildren();
 
+    if (isSidebar) {
+      this.#paintSidebar(permanent, temporary);
+
+      return;
+    }
+
+    this.#paintCompact(permanent, temporary);
+  }
+
+  async #commit(index: number, button: 'left' | 'right'): Promise<void> {
+    const permanent = this.#permanent();
+
+    if (index >= permanent) {
+      return;
+    }
+
+    const temporary = this.#temporary();
+    const clicked = index + 1;
+
+    const nextTemporary = button === 'right' || temporary === clicked
+      ? index
+      : Math.min(clicked, permanent);
+
+    this.write('temporary', String(nextTemporary));
+    await this.updateDocument({
+      system: {
+        willpower: {
+          temporary: nextTemporary,
+        },
+      },
+    });
+  }
+
+  #paintCompact(permanent: number, temporary: number): void {
     const caption = document.createElement('span');
     const icon = document.createElement('i');
     const name = game.i18n.localize('WOD.Field.willpower');
@@ -52,28 +87,31 @@ export class WodWillpowerElement extends WodTrackElement {
     this.append(track);
   }
 
-  async #commit(index: number, button: 'left' | 'right'): Promise<void> {
-    const permanent = this.#permanent();
+  #paintSidebar(permanent: number, temporary: number): void {
+    const track = document.createElement('div');
 
-    if (index >= permanent) {
-      return;
-    }
+    track.className = 'wod-willpower__grid';
 
-    const temporary = this.#temporary();
-    const clicked = index + 1;
+    times(WILLPOWER_MAX, (index) => {
+      const box = document.createElement('button');
+      const isAvailable = index < permanent;
 
-    const nextTemporary = button === 'right' || temporary === clicked
-      ? index
-      : Math.min(clicked, permanent);
+      box.type = 'button';
+      box.dataset['index'] = String(index);
+      box.className = 'wod-willpower-box';
 
-    this.write('temporary', String(nextTemporary));
-    await this.updateDocument({
-      system: {
-        willpower: {
-          temporary: nextTemporary,
-        },
-      },
+      if (isAvailable) {
+        box.classList.add(index < temporary ? 'is-filled' : 'is-empty');
+        box.title = game.i18n.localize('WOD.Field.willpowerTemporary');
+      } else {
+        box.classList.add('is-locked-slot');
+        box.disabled = true;
+      }
+
+      track.append(box);
     });
+
+    this.append(track);
   }
 
   #permanent(): number {

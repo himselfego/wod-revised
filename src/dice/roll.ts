@@ -1,5 +1,8 @@
+import type { RollKind, SpecializationRule } from '../config';
 import type { FormulaView } from './formula';
 import type { ActiveModifier } from './modifiers';
+import type { OutcomeOptions } from './outcome';
+import type { PoolSpecialization } from './specializations';
 
 import concat from 'lodash/concat';
 import filter from 'lodash/filter';
@@ -10,14 +13,23 @@ import reject from 'lodash/reject';
 import size from 'lodash/size';
 
 import { DIFFICULTY_DEFAULT, isDifficulty } from '../config';
+import { traitRating } from '../data/traits';
+import {
+  botchRule,
+  minDifficulty,
+  shouldApplyWoundPenaltyOnSoul,
+  specializationRule,
+  unskilledKnowledgeMode,
+} from '../settings';
 import { formulaView } from './formula';
 import { resolvePoolOutcome } from './outcome';
 import { resolvePoolParts } from './pool';
 import { resolvePoolSpecialization } from './specializations';
 import { resolveUnskilled, shouldShowSkillPenalty } from './unskilled';
-import { rollWound } from './wound';
+import { rollWoundForPool } from './wound';
 
 const CHAT_TEMPLATE = 'systems/wod-revised/templates/chat/pool-roll.hbs';
+const INITIATIVE_TEMPLATE = 'systems/wod-revised/templates/chat/initiative-roll.hbs';
 
 interface RollPoolInput {
   actor: FoundryActor;
@@ -26,6 +38,7 @@ interface RollPoolInput {
   isUnskilledKnowledgeAllowed?: boolean;
   keys: Iterable<string>;
   modifiers?: readonly ActiveModifier[];
+  rollKind?: RollKind;
   specializationId?: string;
   willSpendWillpower?: boolean;
 }
@@ -79,6 +92,7 @@ const chatContext = (
   faces: readonly number[],
   extraFaces: readonly number[],
   hasSkillPenalty: boolean,
+  outcomeOptions: OutcomeOptions,
 ): Record<string, unknown> => {
   const { dice, extraDice, successes, verdict } = resolvePoolOutcome(
     faces,
@@ -86,6 +100,7 @@ const chatContext = (
     view.willSpendWillpower,
     extraFaces,
     view.autoSuccesses,
+    outcomeOptions,
   );
 
   return {
@@ -100,9 +115,15 @@ const chatContext = (
   };
 };
 
-const canSpendWillpower = (actor: FoundryActor): boolean => actor.system.willpower.temporary >= 1;
+const canSpendWillpower = (actor: FoundryActor): boolean => (
+  actor.system.canSpendResource?.('willpower', 1) ?? actor.system.willpower.temporary >= 1
+);
 
 const didSpendTemporaryWillpower = async (actor: FoundryActor): Promise<boolean> => {
+  if (actor.system.spendResource !== undefined) {
+    return actor.system.spendResource('willpower', 1);
+  }
+
   const { temporary } = actor.system.willpower;
 
   if (temporary < 1) {
@@ -120,6 +141,32 @@ const didSpendTemporaryWillpower = async (actor: FoundryActor): Promise<boolean>
   return true;
 };
 
+const activeSpecFor = (
+  actor: FoundryActor,
+  poolKeys: ReadonlySet<string>,
+  rollKind: RollKind,
+  rule: SpecializationRule,
+  specializationId: string | undefined,
+): PoolSpecialization | undefined => {
+  if (rollKind !== 'standard' || rule === 'none') {
+    return undefined;
+  }
+
+  return resolvePoolSpecialization(actor, poolKeys, specializationId);
+};
+
+const resolveSpecializationExplosions = async (
+  spec: PoolSpecialization | undefined,
+  rule: SpecializationRule,
+  faces: readonly number[],
+): Promise<{ faces: number[]; rolls: Roll[] }> => {
+  if (rule !== 'reroll' || isNil(spec)) {
+    return { faces: [], rolls: [] };
+  }
+
+  return explodeFromTens(tenCount(faces));
+};
+
 const rollPool = async ({
   actor,
   bonus = 0,
@@ -127,29 +174,36 @@ const rollPool = async ({
   isUnskilledKnowledgeAllowed = false,
   keys,
   modifiers = [],
+  rollKind = 'standard',
   specializationId,
   willSpendWillpower = false,
 }: RollPoolInput): Promise<void> => {
+  const minDiff = minDifficulty();
   const poolKeys = new Set(keys);
   const parts = resolvePoolParts(actor, poolKeys);
-  const unskilled = resolveUnskilled(parts, isUnskilledKnowledgeAllowed);
-  const wound = rollWound(actor.system.health.boxes);
+  const unskilled = rollKind === 'standard'
+    ? resolveUnskilled(parts, isUnskilledKnowledgeAllowed, unskilledKnowledgeMode())
+    : undefined;
+  const wound = rollWoundForPool(actor.system.health.boxes, parts, rollKind, shouldApplyWoundPenaltyOnSoul());
 
   if (unskilled?.blocked || wound.blocked) {
     return;
   }
 
-  const declared = isDifficulty(difficulty) ? difficulty : DIFFICULTY_DEFAULT;
-  const penalty = unskilled?.penalty ?? 0;
-  const spec = resolvePoolSpecialization(actor, poolKeys, specializationId);
-  const isSpent = willSpendWillpower ? await didSpendTemporaryWillpower(actor) : false;
+  const declared = isDifficulty(difficulty, minDiff) ? difficulty : DIFFICULTY_DEFAULT;
+  const specRule = specializationRule();
+  const spec = activeSpecFor(actor, poolKeys, rollKind, specRule, specializationId);
+  const isSpent = rollKind === 'standard' && willSpendWillpower
+    ? await didSpendTemporaryWillpower(actor)
+    : false;
   const view = formulaView({
     adjust: bonus,
     bonusLabel: game.i18n.localize('WOD.Roll.bonus'),
     declared,
+    minDifficulty: minDiff,
     modifiers,
     parts,
-    penalty,
+    penalty: unskilled?.penalty ?? 0,
     penaltyLabel: game.i18n.localize('WOD.Roll.penalty'),
     specialization: spec?.label,
     willSpendWillpower: isSpent,
@@ -161,10 +215,20 @@ const rollPool = async ({
   await roll.evaluate();
 
   const faces = facesFromRoll(roll);
-  const exploded = isNil(spec) ? { faces: [], rolls: [] } : await explodeFromTens(tenCount(faces));
+  const exploded = await resolveSpecializationExplosions(spec, specRule, faces);
   const content = await foundry.applications.handlebars.renderTemplate(
     CHAT_TEMPLATE,
-    chatContext(view, faces, exploded.faces, shouldShowSkillPenalty(declared, unskilled)),
+    chatContext(
+      view,
+      faces,
+      exploded.faces,
+      shouldShowSkillPenalty(declared, unskilled, minDiff),
+      {
+        botchRule: botchRule(),
+        doubleTens: !isNil(spec) && specRule === 'double',
+        rollKind,
+      },
+    ),
   );
 
   await ChatMessage.create({
@@ -175,7 +239,35 @@ const rollPool = async ({
   });
 };
 
+const rollInitiative = async (actor: FoundryActor): Promise<void> => {
+  const modifier = traitRating(actor, 'attribute', 'dexterity') + traitRating(actor, 'attribute', 'wits');
+  const roll = new Roll(`1d10 + ${modifier}`);
+
+  await roll.evaluate();
+
+  const [die = 0] = facesFromRoll(roll);
+  const total = die + modifier;
+  const content = await foundry.applications.handlebars.renderTemplate(
+    INITIATIVE_TEMPLATE,
+    {
+      die,
+      label: game.i18n.localize('WOD.Field.initiative'),
+      modifier,
+      total,
+    },
+  );
+
+  await ChatMessage.create({
+    content,
+    rolls: [roll],
+    sound: CONFIG.sounds.dice,
+    speaker: ChatMessage.getSpeaker({ actor }),
+  });
+};
+
 export {
   canSpendWillpower,
+  INITIATIVE_TEMPLATE,
+  rollInitiative,
   rollPool,
 };

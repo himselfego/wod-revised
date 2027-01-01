@@ -1,26 +1,22 @@
+import filter from 'lodash/filter';
 import isArray from 'lodash/isArray';
 import isBoolean from 'lodash/isBoolean';
 import isEmpty from 'lodash/isEmpty';
 import isString from 'lodash/isString';
+import map from 'lodash/map';
 
-import { clampMoneyChange, clampWillpowerChange } from '../data/splat/mortal';
+import { WOD_STATUS_EFFECTS } from '../config';
 import { isRecord } from '../guards';
 import { remapSpecializationTargetIds } from '../specialization-links';
 
 const SuperActor = CONFIG.Actor.documentClass;
 
+const CHARACTER_TRACKABLE_ATTRIBUTES = {
+  bar: ['health', 'willpower'],
+  value: ['experience.current', 'humanity', 'money'],
+};
+
 class WodActor extends SuperActor {
-  public override async _preUpdate(
-    changed: Record<string, unknown>,
-    options: Record<string, unknown>,
-    user: unknown,
-  ): Promise<boolean> {
-    clampMoneyChange(changed);
-    clampWillpowerChange(this.system.willpower, changed);
-
-    return super._preUpdate(changed, options, user);
-  }
-
   /**
    * Без `save: true` — копия в памяти, как у Foundry: в базу ничего не пишется.
    */
@@ -65,8 +61,23 @@ class WodActor extends SuperActor {
   }
 }
 
+const registerSystemStatuses = (): void => {
+  const known = new Set(map(CONFIG.statusEffects, 'id'));
+  const additions = filter(WOD_STATUS_EFFECTS, entry => !known.has(entry.id));
+
+  CONFIG.statusEffects = [...CONFIG.statusEffects, ...additions];
+};
+
 const registerActorDocument = (): void => {
   CONFIG.Actor.documentClass = WodActor;
+  CONFIG.Actor.trackableAttributes = {
+    mortal: { ...CHARACTER_TRACKABLE_ATTRIBUTES },
+    vampire: {
+      bar: [...CHARACTER_TRACKABLE_ATTRIBUTES.bar, 'bloodPool'],
+      value: [...CHARACTER_TRACKABLE_ATTRIBUTES.value],
+    },
+  };
+  registerSystemStatuses();
 };
 
 export {

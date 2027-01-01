@@ -3,7 +3,22 @@
   states="{{healthStates}}"
   {{#if layout}}layout="{{layout}}"{{/if}}
 >
-  {{#if layout}}
+  {{#if (eq layout "sidebar")}}
+  {{#each healthLevels as |level|}}
+  <div class="wod-health-row" title="{{level.sidebarTooltip}}">
+    <span class="wod-health-row__label">{{localize level.labelKey}}</span>
+    <div class="wod-health-row__right">
+      <span class="wod-health-row__penalty">{{level.penaltyLabel}}</span>
+      <button
+        class="wod-health-box"
+        type="button"
+        data-index="{{@index}}"
+        title="{{level.title}}"
+      ></button>
+    </div>
+  </div>
+  {{/each}}
+  {{else if layout}}
   {{#each healthLevels as |level|}}
   <div class="wod-health-row">
     <span class="wod-health-row__label">{{localize level.labelKey}}</span>

@@ -1,30 +1,46 @@
-{{#> "wod-page"}}
-{{> "wod-header"}}
-{{> "wod-tabs"}}
-<section
-  class="tab wod-tab {{sheetTabs.stats.cssClass}}"
-  data-group="sheet"
-  data-tab="stats"
->
-  {{> "wod-attributes"}}
-  {{> "wod-abilities"}}
-  {{> "wod-soul"}}
-  {{#if showSecondaryAbilities}}
-  {{> "wod-secondary-abilities"}}
-  {{/if}}
-</section>
-<section
-  class="tab wod-tab {{sheetTabs.advantages.cssClass}}"
-  data-group="sheet"
-  data-tab="advantages"
->
-  {{> "wod-merits-flaws"}}
-</section>
-<section
-  class="tab wod-tab {{sheetTabs.status.cssClass}}"
-  data-group="sheet"
-  data-tab="status"
->
-  {{> "wod-status"}}
-</section>
+{{#> "wod-page" splat="mortal"}}
+<div class="wod-split">
+  {{#> "wod-sidebar" splatBadge=(localize "WOD.Badge.mortal") splatOrnament="◆"}}{{/"wod-sidebar"}}
+
+  <div class="wod-workspace">
+    {{> "wod-tabs"}}
+    <div class="wod-roll-dock"></div>
+
+    <section
+      class="tab wod-tab {{sheetTabs.stats.cssClass}}"
+      data-group="sheet"
+      data-tab="stats"
+    >
+      <div class="wod-identity">
+        <label class="wod-field">
+          <span>{{localize "WOD.Field.concept"}}</span>
+          <input type="text" name="system.concept" value="{{system.concept}}" />
+        </label>
+        {{> "wod-archetypes"}}
+      </div>
+      {{> "wod-attributes"}}
+      {{> "wod-abilities"}}
+      {{> "wod-soul"}}
+      {{#if showSecondaryAbilities}}
+      {{> "wod-secondary-abilities"}}
+      {{/if}}
+    </section>
+
+    <section
+      class="tab wod-tab {{sheetTabs.advantages.cssClass}}"
+      data-group="sheet"
+      data-tab="advantages"
+    >
+      {{> "wod-merits-flaws"}}
+    </section>
+
+    <section
+      class="tab wod-tab {{sheetTabs.biography.cssClass}}"
+      data-group="sheet"
+      data-tab="biography"
+    >
+      {{> "wod-biography"}}
+    </section>
+  </div>
+</div>
 {{/"wod-page"}}

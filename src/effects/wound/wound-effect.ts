@@ -11,6 +11,7 @@ import map from 'lodash/map';
 import some from 'lodash/some';
 
 import { isRecord } from '../../guards';
+import { showWoundIcons } from '../../settings';
 import {
   isWoundStatusEffectId,
   WOUND_LEVEL_IDS,
@@ -29,10 +30,25 @@ const woundWriteOptions = (isAnimated: boolean): Record<string, unknown> => ({
 });
 
 /**
- * Foundry 14 `CONST.ACTIVE_EFFECT_SHOW_ICON.ALWAYS`.
+ * Foundry 14 `CONST.ACTIVE_EFFECT_SHOW_ICON` (`NONE = 0`, `ALWAYS = 2`).
  * Без длительности токен иначе не рисует иконку.
  */
+const SHOW_ICON_NONE = 0 as const;
 const SHOW_ICON_ALWAYS = 2 as const;
+
+const expectedWoundShowIcon = (actor: FoundryActor): number => {
+  const mode = showWoundIcons();
+
+  if (mode === 'none') {
+    return SHOW_ICON_NONE;
+  }
+
+  if (mode === 'owned') {
+    return actor.hasPlayerOwner === true ? SHOW_ICON_ALWAYS : SHOW_ICON_NONE;
+  }
+
+  return SHOW_ICON_ALWAYS;
+};
 
 interface WoundEffectSource {
   changes: [];
@@ -45,7 +61,7 @@ interface WoundEffectSource {
   };
   img: string;
   name: string;
-  showIcon: typeof SHOW_ICON_ALWAYS;
+  showIcon: number;
   statuses: [string];
 }
 
@@ -165,7 +181,7 @@ const isAllowedWoundState = (actor: FoundryActor, state: WoundWriteState): boole
     && state.changes.length === 0
     && !state.disabled
     && state.img === WOUND_STATUS_IMG[level.id]
-    && state.showIcon === SHOW_ICON_ALWAYS;
+    && state.showIcon === expectedWoundShowIcon(actor);
 };
 
 const canWriteWoundEffect = (effect: FoundryActiveEffect, data: Record<string, unknown>): boolean => {
@@ -178,14 +194,17 @@ const canWriteWoundEffect = (effect: FoundryActiveEffect, data: Record<string, u
   return isAllowedWoundState(actor, createState(effect, data));
 };
 
-const woundEffectSource = (level: NonNullable<ReturnType<typeof woundLevel>>): WoundEffectSource => ({
+const woundEffectSource = (
+  actor: FoundryActor,
+  level: NonNullable<ReturnType<typeof woundLevel>>,
+): WoundEffectSource => ({
   changes: [],
   description: game.i18n.localize(`WOD.HealthDesc.${level.id}`),
   disabled: false,
   flags: { 'wod-revised': { wound: true } },
   img: WOUND_STATUS_IMG[level.id],
   name: game.i18n.localize(`WOD.Health.${level.id}`),
-  showIcon: SHOW_ICON_ALWAYS,
+  showIcon: expectedWoundShowIcon(actor),
   statuses: [woundStatusEffectId(level.id)],
 });
 
@@ -225,7 +244,7 @@ const syncWoundEffect = async (actor: FoundryActor): Promise<void> => {
     return;
   }
 
-  const source = woundEffectSource(level);
+  const source = woundEffectSource(actor, level);
   const [primary, ...extras] = existing;
 
   await deleteWoundEffects(actor, extras, false);

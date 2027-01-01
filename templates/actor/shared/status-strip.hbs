@@ -7,8 +7,9 @@
     {{> "wod-willpower"}}
   </div>
   <div class="wod-status-strip__splat"></div>
+  {{#if showMoney}}
   <div class="wod-status-block wod-status-money">
-    <span class="wod-status-block__label" title="{{localize "WOD.Field.money"}}" aria-label="{{localize "WOD.Field.money"}}"><i class="{{moneyIcon}}" aria-hidden="true"></i></span>
+    <span class="wod-status-block__label" title="{{localize "WOD.Field.money"}}" aria-label="{{localize "WOD.Field.money"}}">{{#if useMoneyIcon}}<i class="{{moneyIcon}}" aria-hidden="true"></i>{{else}}{{currencySymbol}}{{/if}}</span>
     <input
       class="wod-money"
       type="text"
@@ -21,4 +22,5 @@
     />
     <input class="wod-money-value" type="hidden" name="system.money" value="{{system.money}}" />
   </div>
+  {{/if}}
 </div>

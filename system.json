@@ -36,7 +36,8 @@
   ],
   "documentTypes": {
     "Actor": {
-      "mortal": {}
+      "mortal": {},
+      "vampire": {}
     },
     "Item": {
       "background": {},

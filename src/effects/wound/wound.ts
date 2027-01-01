@@ -6,7 +6,7 @@ import map from 'lodash/map';
 import { HEALTH_LEVELS, packWoundBoxes } from '../../config';
 
 /**
- * Уровни после Bruised. Индекс совпадает с правой заполненной клеткой трека.
+ * Уровни после Bruised. Считаются с правого конца трека, чтобы бонусные клетки Bruised слева не сдвигали штрафы.
  */
 const WOUND_LEVEL_IDS = ['hurt', 'injured', 'wounded', 'mauled', 'crippled', 'incapacitated'] as const;
 
@@ -36,11 +36,18 @@ const isWoundStatusEffectId = (value: string): boolean => includes(WOUND_STATUS_
 
 /**
  * Текущий уровень раны: правая заполненная клетка.
- * Bruised и пустой трек статуса не дают. Штрафы уровней не складываются.
+ * Bruised (включая бонусные клетки слева) и пустой трек статуса не дают. Штрафы уровней не складываются.
  */
 const woundLevel = (boxes: readonly string[]): WoundLevel | undefined => {
-  const index = findLastIndex(packWoundBoxes(boxes), box => !isEmpty(box));
-  const level = HEALTH_LEVELS[index];
+  const packed = packWoundBoxes(boxes);
+  const index = findLastIndex(packed, box => !isEmpty(box));
+  const painStart = packed.length - WOUND_LEVEL_IDS.length;
+
+  if (index < painStart) {
+    return undefined;
+  }
+
+  const level = HEALTH_LEVELS[index - painStart + 1];
 
   if (level === undefined || !isWoundLevelId(level.id)) {
     return undefined;

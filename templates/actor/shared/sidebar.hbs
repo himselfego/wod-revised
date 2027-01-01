@@ -1,0 +1,73 @@
+<aside class="wod-sidebar">
+  <div class="wod-portrait{{#unless hasPortrait}} is-empty{{/unless}}" style="--wod-wound: {{woundVignette}}">
+    <img
+      src="{{actor.img}}"
+      alt="{{actor.name}}"
+      data-action="editImage"
+      data-edit="img"
+      {{#if editable}}title="{{localize "WOD.Action.editPortrait"}}"{{/if}}
+    />
+    {{#if splatBadge}}
+    <span class="wod-splat-badge">
+      {{#if splatOrnament}}<span class="wod-splat-badge__ornament" aria-hidden="true">{{splatOrnament}}</span>{{/if}}
+      <span>{{splatBadge}}</span>
+    </span>
+    {{/if}}
+    <span class="wod-portrait__wound"{{#unless woundBadgeLabel}} hidden{{/unless}}>{{woundBadgeLabel}}</span>
+    {{#if hasPortrait}}
+    <button
+      type="button"
+      class="wod-portrait__view"
+      data-action="showPortrait"
+      title="{{localize "WOD.Action.showPortrait"}}"
+    >
+      <i class="fa-solid fa-eye" aria-hidden="true"></i>
+    </button>
+    {{/if}}
+  </div>
+
+  <textarea
+    class="wod-name"
+    name="name"
+    rows="1"
+    spellcheck="false"
+    aria-label="{{localize "DOCUMENT.Name"}}"
+  >{{actor.name}}</textarea>
+
+  <section class="wod-sidebar__section">
+    <div class="wod-sidebar__head wod-sidebar__head--health">
+      <span class="wod-sidebar__title wod-sidebar__title--accent">{{localize "WOD.Field.health"}}</span>
+      <span class="wod-health-summary{{#if isWounded}} is-wounded{{/if}}">{{woundSummaryLabel}}</span>
+    </div>
+    {{> "wod-health" layout="sidebar"}}
+  </section>
+
+  <section class="wod-sidebar__section">
+    <div class="wod-sidebar__head">
+      <span
+        class="wod-sidebar__title wod-soul-track__name"
+        data-pool-kind="willpower"
+        data-pool-id="willpower"
+      >{{localize "WOD.Field.willpower"}}</span>
+      <span class="wod-willpower-readout">{{system.willpower.temporary}} / {{system.willpower.permanent}}</span>
+    </div>
+    <div class="wod-willpower-unified">
+      <wod-dots
+        class="wod-willpower-dots"
+        document-uuid="{{actor.uuid}}"
+        name="system.willpower.permanent"
+        value="{{system.willpower.permanent}}"
+        max="{{willpowerMax}}"
+        {{#if isPlayMode}}locked{{/if}}
+      ></wod-dots>
+      <wod-willpower
+        document-uuid="{{actor.uuid}}"
+        layout="sidebar"
+        permanent="{{system.willpower.permanent}}"
+        temporary="{{system.willpower.temporary}}"
+      ></wod-willpower>
+    </div>
+  </section>
+
+  {{> @partial-block}}
+</aside>

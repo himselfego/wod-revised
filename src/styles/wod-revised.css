@@ -7,7 +7,7 @@
 @theme {
   --background-image-wod-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
   --background-image-wod-portrait: radial-gradient(ellipse at center, transparent 45%, rgb(0 0 0 / 58%) 100%);
-  --background-image-wod-vignette: radial-gradient(ellipse at center, transparent 42%, rgb(0 0 0 / 62%) 100%);
+  --background-image-wod-vignette: radial-gradient(ellipse at center, transparent 46%, rgb(0 0 0 / 58%) 100%);
   --background-image-wod-wound: radial-gradient(
     ellipse at 50% 40%,
     transparent calc(88% - var(--wod-wound) * 55%),
@@ -16,39 +16,46 @@
   --inset-shadow-wod-wound: inset 0 0 calc(var(--wod-wound) * 2.5rem) calc(var(--wod-wound) * 1.1rem)
     color-mix(in oklab, var(--color-wod-health) calc(var(--wod-wound) * 88%), transparent);
   --opacity-wod-wound: min(1, calc(var(--wod-wound) * 1.65));
-  --color-wod-accent: #c4c8c8;
-  --color-wod-aggravated: #c9a0e4;
-  --color-wod-bashing: #f0dc4a;
-  --color-wod-bone: #cfc6b8;
+  --color-wod-accent: #9fb3c4;
+  --color-wod-aggravated: #cfa6ea;
+  --color-wod-bashing: #f2de4e;
+  --color-wod-blood: #b52b3b;
+  --color-wod-bone: #ddd5c7;
+  --color-wod-bone-bright: #f7f1e6;
   --color-wod-die: #aaa;
   --color-wod-die-hit: #16a34a;
   --color-wod-die-one: #ef4444;
-  --color-wod-hairline: #8a8173;
-  --color-wod-health: #9b2332;
-  --color-wod-ink: #9a9186;
-  --color-wod-label: color-mix(in oklab, var(--color-wod-bone) 38%, var(--color-wod-ink));
-  --color-wod-lethal: #d45a52;
-  --color-wod-money: #d4b45a;
-  --color-wod-page: #161410;
-  --color-wod-specialized: #9cb56a;
-  --color-wod-specialty: #e4c04a;
-  --color-wod-willpower: #3a6184;
+  --color-wod-drawer: #191613;
+  --color-wod-hairline: #948a7a;
+  --color-wod-health: #9e2a38;
+  --color-wod-ink: #9c9285;
+  --color-wod-label: #ddd5c7;
+  --color-wod-lethal: #e2645c;
+  --color-wod-money: #dfb95a;
+  --color-wod-page: #151310;
+  --color-wod-panel: #1b1814;
+  --color-wod-specialized: #9ec06c;
+  --color-wod-specialty: #ebc752;
+  --color-wod-tray: #100e0c;
+  --color-wod-willpower: #45749e;
+  --color-wod-zero: #a39a8e;
   --content-wod-aggravated: '✱';
   --content-wod-bashing: '/';
   --content-wod-diamond: '◆';
   --content-wod-empty: '';
   --content-wod-lethal: '✕';
-  --font-wod-body: 'EB Garamond', serif;
-  --font-wod-display: Forum, 'EB Garamond', serif;
+  --font-wod-body: 'Palatino Linotype', 'Book Antiqua', Palatino, 'EB Garamond', serif;
+  --font-wod-display: 'Palatino Linotype', 'Book Antiqua', Palatino, Forum, 'EB Garamond', serif;
+  --font-wod-mono: ui-monospace, 'Cascadia Mono', 'Segoe UI Mono', Menlo, monospace;
   --text-shadow-wod-pool:
-    0 0 0.35em var(--color-wod-accent), 0 0 0.95em color-mix(in oklab, var(--color-wod-accent) 75%, transparent);
-  --text-shadow-wod-pool-hover: 0 0 0.45em color-mix(in oklab, var(--color-wod-accent) 85%, transparent);
+    0 0 0.35em var(--color-wod-accent), 0 0 0.95em color-mix(in oklab, var(--color-wod-accent) 70%, transparent);
+  --text-shadow-wod-pool-hover: 0 0 0.45em color-mix(in oklab, var(--color-wod-accent) 82%, transparent);
   --text-shadow-wod-pool-idle: 0 0 0 transparent;
   --text-shadow-wod-pooled-hover: 0 0 0.45em var(--color-wod-accent), 0 0 1.15em var(--color-wod-accent);
 }
 
 .application.wod-revised .window-content {
-  @apply flex min-h-0 flex-col overflow-hidden bg-wod-page p-3 text-wod-bone;
+  @apply flex min-h-0 flex-col overflow-hidden bg-wod-page p-2.5 text-wod-bone;
 }
 
 .application.wod-revised .window-content > form,
@@ -65,7 +72,33 @@
 }
 
 .wod-page {
-  @apply relative isolate flex min-h-0 flex-1 flex-col overflow-hidden font-wod-body scheme-dark;
+  @apply relative isolate flex min-h-0 flex-1 flex-col overflow-hidden bg-wod-page font-wod-body text-wod-bone scheme-dark;
+}
+
+.wod-page--mortal {
+  --color-wod-accent: #9fb3c4;
+  --color-wod-bone: #ddd5c7;
+  --color-wod-bone-bright: #f7f1e6;
+  --color-wod-drawer: #191613;
+  --color-wod-hairline: #948a7a;
+  --color-wod-ink: #9c9285;
+  --color-wod-page: #151310;
+  --color-wod-panel: #1b1814;
+  --color-wod-tray: #100e0c;
+  --color-wod-zero: #a39a8e;
+}
+
+.wod-page--vampire {
+  --color-wod-accent: #d85664;
+  --color-wod-bone: #e2d8d4;
+  --color-wod-bone-bright: #faf2ef;
+  --color-wod-drawer: #1c1315;
+  --color-wod-hairline: #a26e75;
+  --color-wod-ink: #a69292;
+  --color-wod-page: #151011;
+  --color-wod-panel: #1c1416;
+  --color-wod-tray: #100b0c;
+  --color-wod-zero: #ab9a99;
 }
 
 .wod-page::before,
@@ -74,15 +107,22 @@
 }
 
 .wod-page::before {
-  @apply z-0 bg-wod-vignette;
+  @apply z-0;
+  background:
+    radial-gradient(
+      ellipse at 18% 0%,
+      color-mix(in oklab, var(--color-wod-accent) 14%, transparent) 0%,
+      transparent 48%
+    ),
+    var(--background-image-wod-vignette);
 }
 
 .wod-page::after {
-  @apply z-20 bg-wod-grain opacity-20 mix-blend-overlay;
+  @apply z-20 bg-wod-grain opacity-15 mix-blend-overlay;
 }
 
 .wod-page__frame {
-  @apply pointer-events-none absolute inset-1.5 z-30 border border-wod-hairline/40 outline outline-offset-2 outline-wod-hairline/40;
+  @apply pointer-events-none absolute inset-1.5 z-30 border border-wod-hairline/40 outline outline-offset-2 outline-wod-hairline/25;
 }
 
 .wod-page__corners {
@@ -93,43 +133,73 @@
 .wod-page__frame::after,
 .wod-page__corners::before,
 .wod-page__corners::after {
-  @apply absolute size-3 border-0 border-solid border-wod-bone/55 content-wod-empty;
+  @apply absolute size-3 border-0 border-solid border-wod-accent/85 content-wod-empty;
 }
 
 .wod-page__frame::before {
-  @apply -top-px -left-px border-t border-l;
+  @apply -top-px -left-px border-t-2 border-l-2;
 }
 
 .wod-page__frame::after {
-  @apply -top-px -right-px border-t border-r;
+  @apply -top-px -right-px border-t-2 border-r-2;
 }
 
 .wod-page__corners::before {
-  @apply -bottom-px -left-px border-b border-l;
+  @apply -bottom-px -left-px border-b-2 border-l-2;
 }
 
 .wod-page__corners::after {
-  @apply -right-px -bottom-px border-r border-b;
+  @apply -right-px -bottom-px border-r-2 border-b-2;
 }
 
 .wod-page__body {
-  @apply relative z-10 m-4 flex min-h-0 flex-1 flex-col gap-2 overflow-hidden;
+  container-type: inline-size;
+  @apply relative z-10 m-3.5 flex min-h-0 flex-1 flex-col gap-2 overflow-hidden;
 }
 
 .application.wod-revised.item .wod-page__body {
   @apply gap-4 overflow-x-clip overflow-y-auto pr-3;
 }
+
+/* Split Dossier Layout */
+.wod-split {
+  @apply grid min-h-0 flex-1 grid-cols-[224px_minmax(0,1fr)] items-stretch gap-5 overflow-hidden;
+}
+
+.wod-sidebar {
+  @apply flex min-h-0 flex-col gap-2.5 overflow-x-hidden overflow-y-auto border border-wod-hairline/35 bg-wod-panel p-3;
+}
+
+.wod-workspace {
+  @apply flex min-h-0 min-w-0 flex-col overflow-hidden;
+}
+
+@container (max-width: 860px) {
+  .wod-split {
+    @apply grid-cols-1 gap-3 overflow-y-auto;
+  }
+
+  .wod-sidebar {
+    @apply overflow-visible;
+  }
+
+  .wod-workspace {
+    @apply overflow-visible;
+  }
+}
+
 .wod-header {
   @apply flex shrink-0 items-stretch gap-4;
 }
 
+/* Sidebar Portrait & Splat Badge */
 .application.wod-revised.actor .wod-portrait {
   --wod-wound: 0;
-  @apply relative box-border aspect-square w-45 shrink-0 cursor-pointer self-start overflow-hidden border border-wod-hairline/50 bg-black/30 p-0 outline outline-offset-[-3px] outline-wod-hairline/40;
+  @apply relative box-border h-36 w-full shrink-0 cursor-pointer overflow-hidden border border-wod-hairline/45 bg-black/40 p-0;
 }
 
 .wod-portrait img {
-  @apply block size-full object-contain object-top outline-none;
+  @apply block size-full object-cover object-top outline-none;
 }
 
 .wod-portrait::before {
@@ -144,8 +214,24 @@
   @apply pointer-events-none absolute inset-0 z-0 bg-wod-portrait content-wod-empty;
 }
 
+.wod-splat-badge {
+  @apply pointer-events-none absolute top-1.5 left-1.5 z-20 inline-flex items-center gap-1 border border-wod-hairline/45 bg-black/75 px-1.5 py-0.5 font-wod-display text-[10px] tracking-widest text-wod-accent uppercase;
+}
+
+.wod-splat-badge__ornament {
+  @apply text-[9px] leading-none;
+}
+
+.wod-portrait__wound {
+  @apply pointer-events-none absolute inset-x-1.5 bottom-1.5 z-20 truncate bg-wod-health/90 px-1.5 py-0.5 text-center font-wod-body text-[11px] leading-tight text-wod-bone-bright;
+}
+
+.wod-portrait__wound[hidden] {
+  @apply hidden;
+}
+
 .wod-portrait__view {
-  @apply pointer-events-none absolute top-1.5 right-1.5 z-20 grid size-7 place-items-center rounded-none border border-wod-hairline/60 bg-wod-page/85 p-0 text-sm text-wod-bone opacity-0 shadow-none;
+  @apply pointer-events-none absolute top-1.5 right-1.5 z-20 grid size-6 place-items-center rounded-none border border-wod-hairline/60 bg-wod-page/85 p-0 text-xs text-wod-bone opacity-0 shadow-none;
 }
 
 .wod-portrait:hover .wod-portrait__view,
@@ -153,46 +239,435 @@
   @apply pointer-events-auto opacity-100;
 }
 
-.wod-header__main {
-  @apply flex min-w-0 flex-1 flex-col gap-2;
+.wod-sidebar__section {
+  @apply flex flex-col gap-1.5 border-t border-wod-hairline/25 pt-2;
+}
+
+.wod-sidebar__section:first-of-type {
+  @apply border-t-0 pt-0;
+}
+
+.wod-sidebar__head {
+  @apply flex items-center justify-between gap-2 px-1;
+}
+
+.wod-sidebar__head--health {
+  @apply pr-1.5 pl-2;
+}
+
+.wod-sidebar__title {
+  @apply font-wod-display text-[11px] tracking-widest text-wod-bone uppercase;
+}
+
+.wod-sidebar__title--accent {
+  @apply text-wod-accent;
+}
+
+.wod-health-summary,
+.wod-willpower-readout,
+.wod-blood-readout {
+  @apply font-wod-mono text-[11px] text-wod-ink tabular-nums;
+}
+
+.wod-willpower-readout,
+.wod-blood-readout {
+  @apply text-wod-bone-bright;
+}
+
+.wod-health-summary.is-wounded,
+.wod-metric-wound.is-wounded {
+  @apply text-wod-lethal;
+}
+
+.wod-willpower-unified {
+  @apply flex flex-col gap-1.5 px-1;
+}
+
+.application.wod-revised wod-dots.wod-willpower-dots {
+  @apply grid w-full grid-cols-10 justify-items-center gap-0.5;
+}
+
+.application.wod-revised wod-dots.wod-willpower-dots button {
+  @apply size-2.5;
+}
+
+.wod-blood-meta {
+  @apply px-1 text-right text-[11px] text-wod-ink;
+}
+
+.application.wod-revised wod-blood-pool {
+  @apply block px-1;
+}
+
+.wod-blood-grid {
+  @apply grid grid-cols-10 justify-items-center gap-1;
+}
+
+.application.wod-revised button.wod-blood-box {
+  --button-size: 0.875rem;
+  --input-height: 0.75rem;
+  @apply m-0 box-border h-3 w-3.5 min-h-0 flex-none cursor-pointer rounded-none border border-wod-blood/85 bg-wod-blood/15 p-0 shadow-none transition-transform duration-100;
+}
+
+.application.wod-revised button.wod-blood-box:hover {
+  @apply scale-110;
+}
+
+.application.wod-revised button.wod-blood-box.is-filled {
+  @apply border-wod-accent bg-wod-blood;
+}
+
+.wod-blood-elder {
+  @apply flex items-center gap-1.5;
+}
+
+.wod-blood-elder__bar {
+  @apply grid flex-1 grid-cols-20 gap-px;
+}
+
+.wod-blood-elder__pip {
+  @apply h-3 border border-wod-blood/55 bg-wod-blood/15;
+}
+
+.wod-blood-elder__pip.is-filled {
+  @apply border-wod-accent bg-wod-blood;
+}
+
+.application.wod-revised button.wod-blood-step {
+  --button-size: 1.25rem;
+  --input-height: 1.25rem;
+  @apply m-0 grid size-5 shrink-0 cursor-pointer place-items-center rounded-none border border-wod-hairline/55 bg-transparent p-0 font-wod-mono text-xs leading-none text-wod-bone shadow-none;
+}
+
+.application.wod-revised button.wod-blood-step:hover:not(:disabled) {
+  @apply border-wod-accent text-wod-bone-bright;
+}
+
+.application.wod-revised button.wod-blood-step:disabled {
+  @apply cursor-default opacity-35;
+}
+
+/* Top Tab Strip & Toolbar */
+.wod-topbar {
+  @apply mb-2.5 flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-wod-hairline/40 pb-2;
 }
 
 .wod-tabs {
-  @apply relative m-0 flex shrink-0 items-center justify-center gap-8 border-0 bg-transparent px-10 py-0 shadow-none;
+  @apply relative m-0 flex shrink-0 items-center gap-5 border-0 bg-transparent p-0 shadow-none;
 }
 
 .application.wod-revised .wod-tabs .wod-tabs__tab {
-  @apply inline-flex cursor-pointer items-center gap-2 rounded-none border-0 border-b border-solid border-transparent bg-transparent p-0 font-wod-display text-base tracking-widest text-wod-ink uppercase shadow-none outline-none;
-}
-
-.application.wod-revised .wod-tabs .wod-tabs__tab i {
-  @apply text-sm font-normal tracking-normal;
+  @apply inline-flex cursor-pointer items-center gap-1.5 rounded-none border-0 border-b-2 border-solid border-transparent bg-transparent px-0 pt-0 pb-1 font-wod-display text-[13px] tracking-widest text-wod-ink uppercase shadow-none outline-none;
 }
 
 .application.wod-revised .wod-tabs .wod-tabs__tab:hover {
   @apply bg-transparent text-wod-bone;
 }
 
-.application.wod-revised .wod-tabs .wod-tabs__tab:focus {
+.application.wod-revised .wod-tabs .wod-tabs__tab:focus-visible {
   @apply shadow-none outline outline-offset-1 outline-wod-accent/55;
 }
 
 .application.wod-revised .wod-tabs .wod-tabs__tab.active {
-  @apply border-x-0 border-t-0 border-b border-solid border-b-wod-accent bg-transparent text-wod-bone shadow-none;
+  @apply border-b-wod-accent bg-transparent text-wod-bone-bright shadow-none;
+}
+
+.wod-topbar__tools {
+  @apply flex flex-wrap items-center gap-2.5;
+}
+
+.application.wod-revised .wod-xp-pill {
+  --button-size: auto;
+  --input-height: auto;
+  @apply m-0 h-auto min-h-0 cursor-pointer rounded-none border-0 bg-transparent p-0 font-wod-mono text-xs text-wod-specialty shadow-none;
+}
+
+.application.wod-revised .wod-xp-pill:hover {
+  @apply bg-transparent underline;
+}
+
+.application.wod-revised .wod-mode-btn {
+  --button-size: auto;
+  --input-height: 1.5rem;
+  @apply m-0 inline-flex h-6 min-h-0 cursor-pointer items-center gap-1 rounded-none border border-wod-hairline/35 bg-transparent px-2 py-0 font-wod-body text-xs text-wod-ink shadow-none;
+}
+
+.application.wod-revised .wod-mode-btn:hover {
+  @apply border-wod-accent/70 bg-transparent text-wod-bone-bright;
+}
+
+.application.wod-revised .wod-mode-btn.is-locked {
+  @apply border-wod-accent bg-wod-accent/15 text-wod-bone-bright;
+}
+
+.application.wod-revised .wod-pool-open {
+  --button-size: 1.5rem;
+  --input-height: 1.5rem;
+  @apply m-0 grid size-6 shrink-0 cursor-pointer place-items-center rounded-none border border-wod-hairline/45 bg-transparent p-0 text-xs text-wod-ink shadow-none;
+}
+
+.application.wod-revised .wod-pool-open:hover,
+.application.wod-revised .wod-pool-open.is-active {
+  @apply border-wod-accent bg-wod-accent/15 text-wod-bone-bright;
+}
+
+.application.wod-revised .wod-pool-open:focus-visible {
+  @apply shadow-none outline outline-offset-1 outline-wod-accent/55;
 }
 
 .application.wod-revised .wod-tabs__settings {
-  @apply absolute top-1/2 right-0 m-0 size-7 min-h-0 -translate-y-1/2 cursor-pointer rounded-none border-0 bg-transparent p-0 text-sm text-wod-ink shadow-none;
+  --button-size: 1.5rem;
+  --input-height: 1.5rem;
+  @apply m-0 grid size-6 min-h-0 cursor-pointer place-items-center rounded-none border-0 bg-transparent p-0 text-xs text-wod-ink shadow-none;
 }
 
 .application.wod-revised .wod-tabs__settings:hover {
-  @apply bg-transparent text-wod-bone;
+  @apply bg-transparent text-wod-bone-bright;
 }
 
 .application.wod-revised .wod-tabs__settings:focus-visible {
   @apply shadow-none outline outline-offset-1 outline-wod-accent/55;
 }
 
+/* Top Sticky Roll Bar & Non-Shifting Overlay Drawer */
+.wod-roll-dock {
+  @apply relative z-25 shrink-0;
+}
+
+.wod-roll-dock:not(:empty) {
+  @apply mb-3;
+}
+
+.wod-roll-bar {
+  @apply border border-wod-accent/80 bg-wod-tray px-3 py-2;
+}
+
+.wod-roll-bar__row {
+  @apply flex flex-wrap items-center justify-between gap-2.5;
+}
+
+.wod-roll-bar__info {
+  @apply flex min-w-0 flex-1 flex-col gap-1;
+}
+
+.wod-roll-bar__formula {
+  @apply truncate text-[13px] text-wod-bone-bright;
+}
+
+.wod-roll-bar__meta {
+  @apply flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px];
+}
+
+.wod-roll-bar__dice {
+  @apply font-wod-mono font-semibold text-wod-specialty;
+}
+
+.wod-roll-bar__badge {
+  @apply border border-wod-hairline/55 px-1.5 py-0 font-wod-mono text-[10.5px] leading-snug text-wod-bone;
+}
+
+.wod-roll-bar__badge.is-warn {
+  @apply border-wod-specialty/70 text-wod-specialty;
+}
+
+.wod-roll-bar__badge.is-spec {
+  @apply border-wod-specialized/70 text-wod-specialized;
+}
+
+.wod-roll-bar__badge.is-danger {
+  @apply border-wod-lethal/75 text-wod-lethal;
+}
+
+.application.wod-revised .wod-roll-bar__spec {
+  --button-size: auto;
+  --input-height: auto;
+  @apply m-0 h-auto min-h-0 cursor-pointer rounded-none border border-wod-hairline/50 bg-transparent px-1.5 py-0 font-wod-body text-[11px] leading-snug text-wod-ink shadow-none;
+}
+
+.application.wod-revised .wod-roll-bar__spec:hover {
+  @apply border-wod-specialized/75 bg-transparent text-wod-bone;
+}
+
+.application.wod-revised .wod-roll-bar__spec.is-selected {
+  @apply border-wod-specialized bg-wod-specialized/18 text-wod-specialized;
+}
+
+.wod-roll-bar__controls {
+  @apply flex shrink-0 flex-wrap items-center gap-1.5;
+}
+
+.wod-roll-bar__diff-strip {
+  @apply inline-flex overflow-hidden border border-wod-hairline/50;
+}
+
+.application.wod-revised .wod-roll-bar__diff-btn {
+  --button-size: 1.375rem;
+  --input-height: 1.5rem;
+  @apply m-0 h-6 min-h-0 w-5.5 cursor-pointer rounded-none border-0 border-r border-wod-hairline/25 bg-transparent p-0 font-wod-mono text-[11px] text-wod-ink shadow-none;
+}
+
+.application.wod-revised .wod-roll-bar__diff-btn:last-child {
+  @apply border-r-0;
+}
+
+.application.wod-revised .wod-roll-bar__diff-btn:hover {
+  @apply bg-wod-bone/5 text-wod-bone-bright;
+}
+
+.application.wod-revised .wod-roll-bar__diff-btn.is-selected {
+  @apply bg-wod-accent/18 font-semibold text-wod-bone-bright;
+  box-shadow: inset 0 -2px 0 var(--color-wod-accent);
+}
+
+.application.wod-revised .wod-roll-bar__toggle {
+  --button-size: auto;
+  --input-height: 1.5rem;
+  @apply m-0 inline-flex h-6 min-h-0 cursor-pointer items-center gap-1 rounded-none border border-wod-hairline/50 bg-transparent px-2 py-0 font-wod-body text-[11.5px] text-wod-bone shadow-none;
+}
+
+.application.wod-revised .wod-roll-bar__toggle:hover:not(:disabled) {
+  @apply border-wod-accent bg-transparent text-wod-bone-bright;
+}
+
+.application.wod-revised .wod-roll-bar__toggle.is-selected {
+  @apply border-wod-accent bg-wod-accent/20 text-wod-bone-bright;
+}
+
+.application.wod-revised .wod-roll-bar__toggle:disabled {
+  @apply cursor-not-allowed opacity-35;
+}
+
+.wod-roll-bar__count {
+  @apply rounded-full bg-white/10 px-1 font-wod-mono text-[10px] leading-tight text-wod-specialty;
+}
+
+.wod-roll-bar__count.is-active {
+  @apply bg-wod-accent font-bold text-black;
+}
+
+.application.wod-revised .wod-roll-bar__submit {
+  --button-size: auto;
+  --input-height: 1.5rem;
+  @apply m-0 h-6 min-h-0 cursor-pointer rounded-none border border-wod-accent bg-wod-accent/18 px-3 py-0 font-wod-display text-[11px] tracking-widest text-wod-bone-bright uppercase shadow-none;
+}
+
+.application.wod-revised .wod-roll-bar__submit:hover:not(:disabled) {
+  @apply bg-wod-accent/30;
+}
+
+.application.wod-revised .wod-roll-bar__submit:disabled {
+  @apply cursor-not-allowed opacity-35;
+}
+
+.application.wod-revised .wod-roll-bar__clear {
+  --button-size: 1.25rem;
+  --input-height: 1.5rem;
+  @apply m-0 grid h-6 min-h-0 w-5 cursor-pointer place-items-center rounded-none border-0 bg-transparent p-0 text-sm leading-none text-wod-ink shadow-none;
+}
+
+.application.wod-revised .wod-roll-bar__clear:hover {
+  @apply bg-transparent text-wod-bone-bright;
+}
+
+.wod-roll-drawer {
+  @apply absolute inset-x-0 top-[calc(100%+2px)] z-30 flex flex-col gap-2.5 border border-wod-accent bg-wod-drawer p-3 shadow-2xl;
+}
+
+.wod-roll-drawer__head {
+  @apply flex flex-wrap items-center justify-between gap-2 border-b border-wod-hairline/25 pb-2;
+}
+
+.wod-roll-drawer__summary {
+  @apply flex items-center gap-1.5 text-xs text-wod-ink;
+}
+
+.wod-roll-drawer__summary strong {
+  @apply font-wod-mono text-wod-specialty;
+}
+
+.wod-roll-drawer__adjust {
+  @apply flex items-center gap-1.5;
+}
+
+.wod-roll-drawer__adjust-val {
+  @apply min-w-6 text-center font-wod-mono text-xs text-wod-bone-bright;
+}
+
+.application.wod-revised .wod-roll-drawer__step {
+  --button-size: 1.375rem;
+  --input-height: 1.375rem;
+  @apply m-0 grid size-5.5 min-h-0 cursor-pointer place-items-center rounded-none border border-wod-hairline/55 bg-transparent p-0 font-wod-mono text-xs leading-none text-wod-bone shadow-none;
+}
+
+.application.wod-revised .wod-roll-drawer__step:hover:not(:disabled) {
+  @apply border-wod-accent text-wod-bone-bright;
+}
+
+.application.wod-revised .wod-roll-drawer__step:disabled {
+  @apply cursor-not-allowed opacity-35;
+}
+
+.wod-roll-drawer__section {
+  @apply flex flex-col gap-1.5;
+}
+
+.wod-roll-drawer__label {
+  @apply font-wod-display text-[10.5px] tracking-widest text-wod-ink uppercase;
+}
+
+.wod-roll-drawer__pills {
+  @apply flex flex-wrap gap-1.5;
+}
+
+.wod-roll-drawer__mod {
+  @apply inline-flex items-stretch;
+}
+
+.application.wod-revised .wod-roll-drawer__pill {
+  --button-size: auto;
+  --input-height: auto;
+  @apply m-0 inline-flex h-auto min-h-0 cursor-pointer items-center gap-1.5 rounded-none border border-wod-hairline/45 bg-black/25 px-2 py-1 font-wod-body text-xs text-wod-bone shadow-none;
+}
+
+.application.wod-revised .wod-roll-drawer__pill:hover {
+  @apply border-wod-bone/75 bg-black/35 text-wod-bone-bright;
+}
+
+.application.wod-revised .wod-roll-drawer__pill.is-selected {
+  @apply border-wod-accent bg-wod-accent/18 text-wod-bone-bright;
+}
+
+.wod-roll-drawer__pill-detail {
+  @apply font-wod-mono text-[10.5px] text-wod-ink;
+}
+
+.wod-roll-drawer__var {
+  @apply inline-flex items-center gap-1 border border-l-0 border-wod-accent/70 bg-black/25 px-1 font-wod-mono text-xs text-wod-bone-bright;
+}
+
+.application.wod-revised .wod-roll-drawer__more {
+  --button-size: auto;
+  --input-height: auto;
+  @apply m-0 h-auto min-h-0 self-start cursor-pointer border-0 bg-transparent p-0 font-wod-body text-xs text-wod-ink underline shadow-none;
+}
+
+.application.wod-revised .wod-roll-drawer__more:hover {
+  @apply bg-transparent text-wod-bone-bright;
+}
+
+.wod-roll-drawer__allow {
+  @apply flex cursor-pointer items-center gap-2 text-xs text-wod-bone;
+}
+
+.wod-roll-drawer__note {
+  @apply m-0 text-xs text-wod-specialty;
+}
+
+.wod-roll-drawer__empty {
+  @apply m-0 text-xs text-wod-ink italic;
+}
+
+/* Sheet Settings */
 .wod-sheet-settings {
   @apply flex flex-col gap-3 font-wod-body text-base text-wod-bone;
 }
@@ -212,48 +687,24 @@
   @apply cursor-not-allowed opacity-40;
 }
 
+/* Tab Content */
 .application.wod-revised.actor .tab.wod-tab {
-  @apply hidden min-h-0 flex-col gap-2 overflow-x-clip overflow-y-auto pr-3 [overflow-clip-margin:1rem];
+  @apply hidden min-h-0 flex-col gap-3.5 overflow-x-clip overflow-y-auto pr-2 [overflow-clip-margin:1rem];
 }
 
 .application.wod-revised.actor .tab.wod-tab.active {
   @apply flex min-h-0 flex-1;
 }
 
+/* Character & Item Names */
 .wod-name,
 .wod-item-name {
-  @apply w-full min-w-0 rounded-none border-0 border-b border-wod-hairline/75 bg-transparent px-0 pt-0.5 pb-0 font-wod-display leading-tight tracking-wider text-wod-bone shadow-none outline-none;
+  @apply w-full min-w-0 rounded-none border-0 border-b border-wod-hairline/55 bg-transparent px-0 pt-0.5 pb-1 font-wod-display leading-snug tracking-wider text-wod-bone-bright shadow-none outline-none;
 }
 
-.wod-name-row {
-  @apply flex min-w-0 items-center gap-2;
-}
-
-.wod-name-row .wod-name {
-  @apply w-auto min-w-0 flex-1;
-}
-
-.application.wod-revised .wod-pool-open {
-  --button-size: 2rem;
-  --input-height: 2rem;
-  @apply grid size-8 shrink-0 cursor-pointer place-items-center rounded-none border border-wod-hairline/60 bg-transparent p-0 text-sm text-wod-ink shadow-none;
-}
-
-.application.wod-revised .wod-pool-open:hover {
-  @apply border-wod-accent/70 bg-transparent text-wod-bone;
-}
-
-.application.wod-revised .wod-pool-open:focus-visible {
-  @apply shadow-none outline outline-offset-1 outline-wod-accent/55;
-}
-
-.application.wod-revised .wod-pool-open[hidden] {
-  @apply hidden;
-}
-
-.wod-name {
-  --input-height: 2rem;
-  @apply text-2xl;
+.application.wod-revised textarea.wod-name {
+  --input-height: auto;
+  @apply field-sizing-content min-h-6 resize-none overflow-hidden text-[15px] uppercase;
 }
 
 .wod-item-name {
@@ -261,44 +712,47 @@
   @apply text-xl;
 }
 
+/* Fields & Identity Grid aligned to 3-column trait axes */
 .wod-field {
   @apply flex min-w-0 flex-col gap-0.5;
 }
 
 .wod-field > span {
-  @apply text-[13px] tracking-wider text-wod-ink uppercase;
+  @apply text-[11px] leading-tight text-wod-ink;
 }
 
 .wod-field input,
-.wod-field select {
+.wod-field select,
+.wod-field__static {
   --input-height: 1.5rem;
-  @apply w-full rounded-none border-0 border-b border-wod-hairline/75 bg-transparent px-0 pt-0.5 pb-0 font-wod-body text-base text-wod-bone shadow-none outline-none;
+  @apply w-full rounded-none border-0 border-b border-wod-hairline/55 bg-transparent px-0 pt-0.5 pb-0.5 font-wod-body text-[14px] text-wod-bone-bright shadow-none outline-none;
+}
+
+.wod-field select option {
+  @apply bg-wod-panel text-wod-bone-bright;
 }
 
 .wod-identity {
-  @apply grid grid-cols-3 gap-4;
+  @apply grid grid-cols-3 gap-x-6 gap-y-2 px-1.5;
 }
 
+/* Status Strip & Money */
 .wod-status-strip {
   @apply mt-auto flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-wod-hairline/40 pt-2;
 }
 
 .wod-status-block {
-  @apply flex min-w-0 items-center gap-2;
+  @apply flex min-w-0 items-center gap-1.5;
 }
 
 .wod-status-block__label,
 .wod-willpower__caption {
-  @apply inline-flex shrink-0 items-center gap-1.5 text-xs tracking-normal text-wod-ink;
+  @apply inline-flex shrink-0 items-center gap-1 text-xs tracking-normal text-wod-money;
 }
 
 .wod-status-block__label i,
 .wod-willpower__caption i {
-  @apply text-sm font-normal;
-}
-
-.wod-status-strip__splat {
-  @apply min-h-4 min-w-8 flex-1;
+  @apply text-xs font-normal;
 }
 
 .wod-status-money {
@@ -307,19 +761,28 @@
 
 .application.wod-revised input.wod-money {
   --input-height: 1.25rem;
-  @apply [appearance:textfield] box-content min-w-[1ch] shrink-0 rounded-none border-0 border-b border-wod-hairline/75 bg-transparent p-0 font-wod-body text-base text-wod-money shadow-none tabular-nums;
+  @apply [appearance:textfield] box-content min-w-[2ch] shrink-0 rounded-none border-0 border-b border-wod-hairline/55 bg-transparent p-0 font-wod-mono text-xs text-wod-money shadow-none tabular-nums;
 }
 
+/* Health & Willpower Tracks */
 .application.wod-revised wod-health,
 .application.wod-revised wod-willpower {
   @apply inline-flex min-w-0 items-center gap-2;
+}
+
+.application.wod-revised wod-willpower[layout='sidebar'] {
+  @apply block w-full;
 }
 
 .application.wod-revised wod-willpower .wod-willpower__track {
   @apply flex flex-nowrap items-center gap-0.5;
 }
 
-.application.wod-revised wod-health:not([layout='book']) {
+.application.wod-revised wod-willpower .wod-willpower__grid {
+  @apply grid w-full grid-cols-10 justify-items-center gap-0.5;
+}
+
+.application.wod-revised wod-health:not([layout]) {
   @apply gap-0.5;
 }
 
@@ -327,29 +790,40 @@
 .application.wod-revised wod-willpower button.wod-willpower-box {
   --button-size: 1rem;
   --input-height: 1rem;
-  @apply relative box-border size-4 min-h-0 min-w-4 flex-none cursor-pointer overflow-hidden rounded-none p-0 font-wod-body text-xs leading-none shadow-none;
+  @apply relative box-border size-4 min-h-0 min-w-4 flex-none cursor-pointer overflow-hidden rounded-none p-0 font-wod-body text-xs leading-none shadow-none transition-transform duration-100;
+}
+
+.application.wod-revised button.wod-health-box:hover,
+.application.wod-revised wod-willpower button.wod-willpower-box:hover:not(:disabled) {
+  @apply scale-110;
 }
 
 .application.wod-revised button.wod-health-box {
-  @apply @container border border-wod-health/80 bg-wod-health/20 text-wod-bone;
+  @apply @container border border-wod-health/85 bg-wod-health/15 text-wod-bone;
 }
 
 .application.wod-revised wod-willpower button.wod-willpower-box {
-  @apply border border-wod-willpower/80 bg-transparent;
+  --button-size: 0.875rem;
+  --input-height: 0.875rem;
+  @apply size-3.5 min-w-3.5 border border-wod-willpower/85 bg-transparent;
 }
 
 .application.wod-revised wod-willpower button.wod-willpower-box.is-empty {
-  @apply bg-wod-willpower/20;
+  @apply bg-wod-willpower/15;
 }
 
 .application.wod-revised wod-willpower button.wod-willpower-box.is-filled {
-  @apply bg-wod-willpower/80;
+  @apply bg-wod-willpower/90;
+}
+
+.application.wod-revised wod-willpower button.wod-willpower-box.is-locked-slot {
+  @apply cursor-default border-wod-willpower/35 bg-transparent opacity-25;
 }
 
 .application.wod-revised .wod-health-box[data-damage='bashing']::after,
 .application.wod-revised .wod-health-box[data-damage='lethal']::after,
 .application.wod-revised .wod-health-box[data-damage='aggravated']::after {
-  @apply pointer-events-none absolute inset-0 grid place-items-center text-[85cqi] leading-none;
+  @apply pointer-events-none absolute inset-0 grid place-items-center text-[85cqi] leading-none font-bold;
 }
 
 .application.wod-revised .wod-health-box[data-damage='bashing']::after {
@@ -357,13 +831,49 @@
 }
 
 .application.wod-revised .wod-health-box[data-damage='lethal']::after {
-  @apply translate-y-[0.1em] text-wod-lethal content-wod-lethal;
+  @apply translate-y-[0.06em] text-wod-lethal content-wod-lethal;
 }
 
 .application.wod-revised .wod-health-box[data-damage='aggravated']::after {
-  @apply translate-y-[0.1em] text-wod-aggravated content-wod-aggravated;
+  @apply translate-y-[0.06em] text-wod-aggravated content-wod-aggravated;
 }
 
+/* Sidebar Book Health Track */
+.application.wod-revised wod-health[layout='sidebar'] {
+  @apply flex w-full flex-col gap-0;
+}
+
+.application.wod-revised wod-health[layout='sidebar'] .wod-health-row {
+  @apply flex items-center justify-between gap-1.5 border-0 border-l-2 border-transparent px-1.5 py-0.5 transition-colors duration-150;
+}
+
+.application.wod-revised wod-health[layout='sidebar'] .wod-health-row.is-current-wound {
+  @apply border-l-wod-lethal bg-wod-health/22;
+}
+
+.application.wod-revised wod-health[layout='sidebar'] .wod-health-row__label {
+  @apply truncate text-[12.5px] text-wod-bone;
+}
+
+.application.wod-revised wod-health[layout='sidebar'] .wod-health-row.is-current-wound .wod-health-row__label {
+  @apply text-wod-bone-bright;
+}
+
+.wod-health-row__right {
+  @apply flex shrink-0 items-center gap-1.5;
+}
+
+.application.wod-revised wod-health[layout='sidebar'] .wod-health-row__penalty {
+  @apply w-4 text-right font-wod-mono text-[11px] text-wod-ink;
+}
+
+.application.wod-revised wod-health[layout='sidebar'] button.wod-health-box {
+  --button-size: 1.0625rem;
+  --input-height: 1.0625rem;
+  @apply size-4.25 min-h-0 min-w-4.25;
+}
+
+/* Full Book Health Layout (fallback) */
 .application.wod-revised wod-health[layout='book'] {
   @apply grid w-full grid-cols-[max-content_max-content_max-content_minmax(0,1fr)] justify-items-start gap-x-2;
 }
@@ -384,7 +894,7 @@
   @apply whitespace-nowrap text-xs text-wod-ink;
 }
 
-.application.wod-revised .wod-health-row button.wod-health-box {
+.application.wod-revised wod-health[layout='book'] button.wod-health-box {
   --button-size: 1.5rem;
   --input-height: 1.5rem;
   @apply size-6 min-h-0 min-w-6;
@@ -394,33 +904,14 @@
   @apply min-w-0 text-xs text-wod-ink;
 }
 
-.wod-soul-tracks {
-  @apply flex flex-col items-center gap-4;
-}
-
-.wod-soul-track {
-  @apply flex w-max flex-col items-center gap-1;
-}
-
-.wod-soul-track__name {
-  @apply text-sm leading-tight font-wod-display tracking-widest text-wod-bone uppercase;
-}
-
-.application.wod-revised .wod-soul-track wod-dots {
-  @apply gap-1;
-}
-
-.application.wod-revised .wod-soul-track wod-dots button {
-  @apply size-3;
-}
-
+/* Section Banners & Hairline Book Columns (NO inner card boxes) */
 .wod-banner {
-  @apply m-0 flex items-center gap-3 font-wod-display text-base tracking-widest text-wod-bone uppercase;
+  @apply m-0 flex items-center gap-2.5 font-wod-display text-[13px] tracking-widest text-wod-bone-bright uppercase;
 }
 
 .wod-banner::before,
 .wod-banner::after {
-  @apply h-1 min-w-0 flex-1 border-y border-wod-hairline/40 content-wod-empty;
+  @apply h-0.75 min-w-0 flex-1 border-t border-b border-t-wod-hairline/45 border-b-wod-hairline/25 content-wod-empty;
 }
 
 .wod-banner > span {
@@ -429,27 +920,51 @@
 
 .wod-banner > span::before,
 .wod-banner > span::after {
-  @apply text-xs text-wod-accent content-wod-diamond;
+  @apply text-[10px] text-wod-accent content-wod-diamond;
 }
 
 .wod-rule {
-  @apply h-1 w-full shrink-0 border-y border-wod-hairline/40;
+  @apply h-0.75 w-full shrink-0 border-y border-wod-hairline/35;
 }
 
 .wod-columns {
-  @apply grid grid-cols-3 gap-4;
+  @apply grid grid-cols-3 gap-0;
 }
 
-.wod-columns > * {
-  @apply min-w-0;
+.wod-columns--2 {
+  @apply grid-cols-2;
+}
+
+.wod-cols-soul {
+  @apply grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-0;
+}
+
+.wod-col {
+  @apply min-w-0 px-3;
+}
+
+.wod-col:first-child {
+  @apply pl-0;
+}
+
+.wod-col:last-child {
+  @apply pr-0;
+}
+
+.wod-col + .wod-col {
+  @apply border-l border-wod-hairline/25;
 }
 
 .wod-column-title {
-  @apply mt-0 mb-2 text-center font-wod-display text-sm tracking-widest text-wod-bone uppercase;
+  @apply mt-0 mb-1.5 border-b border-wod-hairline/25 px-1.5 pb-1 text-center font-wod-display text-[12px] tracking-widest text-wod-ink uppercase;
+}
+
+.wod-column-title--accent {
+  @apply text-wod-accent;
 }
 
 .wod-rows {
-  @apply m-0 flex list-none flex-col gap-2 p-0;
+  @apply m-0 flex list-none flex-col gap-0.5 p-0;
 }
 
 .application.wod-revised .wod-rows > li,
@@ -458,23 +973,60 @@
 }
 
 .wod-empty {
-  @apply m-0 list-none text-center text-sm text-wod-ink italic;
+  @apply m-0 list-none py-1 text-center text-sm text-wod-ink italic;
+}
+
+/* Flush Stat Rows with Seamless Pool Highlight & Zero-Dot Tone */
+.wod-host {
+  @apply border-l-2 border-transparent transition-colors duration-150;
+}
+
+.wod-host:hover {
+  @apply bg-wod-bone/5;
+}
+
+.wod-host.is-pooled-host {
+  @apply border-l-wod-accent bg-wod-accent/15;
 }
 
 .wod-stat {
-  @apply relative flex flex-nowrap items-center gap-1.5;
+  @apply relative flex flex-nowrap items-center gap-1.5 px-1.5 py-0.5;
 }
 
 .wod-stat__label {
-  @apply relative flex min-w-0;
-}
-
-.wod-stat__label:has(.wod-add--host) {
-  @apply pr-4;
+  @apply relative flex min-w-0 items-center gap-1;
 }
 
 .wod-stat__name {
-  @apply min-w-0 overflow-hidden text-xs leading-none tracking-wide text-wod-label uppercase whitespace-nowrap;
+  @apply min-w-0 overflow-hidden text-ellipsis font-wod-body text-[13.5px] leading-snug tracking-normal text-wod-bone normal-case whitespace-nowrap;
+}
+
+.wod-stat:has(wod-dots.is-zero) .wod-stat__name {
+  @apply text-wod-zero;
+}
+
+.wod-host:hover .wod-stat:has(wod-dots.is-zero) .wod-stat__name,
+.wod-host.is-pooled-host .wod-stat:has(wod-dots.is-zero) .wod-stat__name {
+  @apply text-wod-bone-bright;
+}
+
+.wod-stat__leader {
+  @apply min-w-1.5 flex-1 translate-y-0.75 border-b border-dotted border-wod-hairline/40 opacity-55 transition-opacity duration-150;
+}
+
+.wod-host:hover .wod-stat__leader,
+.wod-host.is-pooled-host .wod-stat__leader,
+.wod-soul-row:hover .wod-stat__leader,
+.wod-soul-row.is-pooled-host .wod-stat__leader {
+  @apply border-wod-accent/70 opacity-90;
+}
+
+.wod-stat__bonus {
+  @apply shrink-0 font-wod-mono text-[11px] leading-none text-wod-specialized tabular-nums;
+}
+
+.wod-stat__bonus.is-penalty {
+  @apply text-wod-lethal;
 }
 
 #tooltip.wod-level-tip {
@@ -488,12 +1040,12 @@
 
 .application.wod-revised .wod-stat__name.is-poolable:hover,
 .application.wod-revised .wod-soul-track__name.is-poolable:hover {
-  @apply text-wod-bone text-shadow-wod-pool-hover;
+  @apply text-wod-bone-bright text-shadow-wod-pool-hover;
 }
 
 .application.wod-revised .wod-stat__name.is-pooled,
 .application.wod-revised .wod-soul-track__name.is-pooled {
-  @apply text-wod-bone text-shadow-wod-pool;
+  @apply text-wod-bone-bright text-shadow-wod-pool;
 }
 
 .application.wod-revised .wod-stat__name.is-pooled:hover,
@@ -501,8 +1053,9 @@
   @apply text-shadow-wod-pooled-hover;
 }
 
+/* Specializations underneath stat */
 .wod-spec-rows {
-  @apply m-0 mt-1 flex list-none flex-col p-0 pl-1;
+  @apply m-0 flex list-none flex-col p-0 pb-0.5 pl-3;
 }
 
 .wod-spec {
@@ -510,7 +1063,12 @@
 }
 
 .application.wod-revised .wod-spec__open {
-  @apply m-0 flex h-auto min-h-0 min-w-0 flex-1 cursor-pointer items-center justify-start overflow-hidden rounded-none border-0 bg-transparent p-0 text-left font-wod-body text-sm leading-tight font-normal text-wod-ink italic whitespace-nowrap select-none shadow-none;
+  @apply m-0 flex h-auto min-h-0 min-w-0 flex-1 cursor-pointer items-center justify-start overflow-hidden rounded-none border-0 bg-transparent p-0 text-left font-wod-body text-xs leading-snug font-normal text-wod-specialized/90 italic whitespace-nowrap select-none shadow-none;
+}
+
+.application.wod-revised .wod-spec__open::before {
+  @apply mr-1 not-italic opacity-75;
+  content: '↳';
 }
 
 .wod-spec-host {
@@ -525,53 +1083,159 @@
   @apply outline outline-offset-1 outline-wod-accent/55;
 }
 
+/* Tactile Dots (11px standard, 9px Elder auto-compact, pure-CSS hover preview) */
 .application.wod-revised wod-dots {
-  @apply flex shrink-0 flex-nowrap gap-0.5;
+  @apply flex shrink-0 flex-nowrap items-center gap-0.75;
 }
 
-.application.wod-revised .wod-stat wod-dots {
-  @apply ml-auto;
+.application.wod-revised wod-dots.is-elder-scale {
+  @apply gap-0.5;
 }
 
 .application.wod-revised wod-dots button {
-  @apply relative box-border size-2.5 min-h-0 shrink-0 cursor-pointer rounded-full border border-wod-hairline/70 bg-transparent p-0 shadow-none;
+  @apply relative box-border size-2.75 min-h-0 shrink-0 cursor-pointer rounded-full border-[1.5px] border-wod-bone/45 bg-transparent p-0 shadow-none transition-[transform,background-color,border-color] duration-100;
+}
+
+.application.wod-revised wod-dots.is-elder-scale button {
+  @apply size-2.25;
 }
 
 .application.wod-revised wod-dots button::after {
   @apply absolute -inset-x-px -inset-y-1 content-wod-empty;
 }
 
+.application.wod-revised wod-dots:not([locked]) button:hover:not(:disabled) {
+  @apply scale-120 border-wod-bone-bright;
+}
+
+.application.wod-revised
+  wod-dots:not([locked])
+  button:not(:disabled):not(.is-filled):has(~ button:not(:disabled):hover) {
+  @apply border-wod-accent bg-wod-accent/25;
+}
+
 .application.wod-revised wod-dots button.is-filled {
-  @apply border-wod-bone bg-wod-bone;
+  @apply border-wod-bone-bright bg-wod-bone-bright;
 }
 
 .application.wod-revised wod-dots button.is-ghost {
   @apply cursor-default opacity-30;
 }
 
+.application.wod-revised wod-dots button:disabled {
+  @apply cursor-default;
+}
+
+/* Soul (2/3) & Combat Metrics (1/3) */
+.wod-soul-block {
+  @apply flex flex-col gap-2;
+}
+
+.wod-soul-row {
+  @apply flex items-center gap-1.5 border-l-2 border-transparent px-1.5 py-0.5 transition-colors duration-150;
+}
+
+.wod-soul-row:hover {
+  @apply bg-wod-bone/5;
+}
+
+.wod-soul-row.is-pooled-host {
+  @apply border-l-wod-accent bg-wod-accent/15;
+}
+
+.wod-soul-rating {
+  @apply shrink-0 pl-1 font-wod-mono text-xs text-wod-bone-bright tabular-nums;
+}
+
+.wod-virtues-grid {
+  @apply grid grid-cols-3 gap-2 border-t border-wod-hairline/25 pt-1.5;
+}
+
+.wod-virtue-card {
+  @apply flex flex-col items-center gap-1.5 border-b-2 border-transparent px-1 py-1 transition-colors duration-150;
+}
+
+.wod-virtue-card:hover {
+  @apply bg-wod-bone/5;
+}
+
+.wod-virtue-card.is-pooled-host {
+  @apply border-b-wod-accent bg-wod-accent/15;
+}
+
+.wod-virtue-card__name {
+  @apply text-center;
+}
+
+.wod-metrics {
+  @apply flex flex-col gap-0.5 text-[13px];
+}
+
+.application.wod-revised .wod-metric-btn {
+  --button-size: auto;
+  --input-height: auto;
+  @apply m-0 flex h-auto min-h-0 w-full cursor-pointer items-center justify-between rounded-none border-0 bg-transparent px-1.5 py-0.5 font-wod-body text-[13px] text-inherit shadow-none transition-colors duration-150;
+}
+
+.application.wod-revised .wod-metric-btn:hover:not(:disabled) {
+  @apply bg-wod-bone/5;
+}
+
+.application.wod-revised .wod-metric-btn:hover:not(:disabled) .wod-metric__val {
+  @apply text-wod-accent;
+}
+
+.application.wod-revised .wod-metric-btn:disabled {
+  @apply cursor-default;
+}
+
+.wod-metric-row {
+  @apply flex items-center justify-between px-1.5 py-0.5;
+}
+
+.wod-metric__label {
+  @apply text-wod-ink;
+}
+
+.wod-metric__val {
+  @apply font-wod-mono text-xs text-wod-bone-bright tabular-nums;
+}
+
+/* Biography & Experience Tab */
+.wod-xp-grid {
+  @apply grid grid-cols-3 gap-x-6 gap-y-2 px-1.5;
+}
+
+.application.wod-revised textarea.wod-biography {
+  --input-height: auto;
+  @apply min-h-60 w-full flex-1 resize-y rounded-none border border-wod-hairline/35 bg-black/20 p-3 font-wod-body text-[15px] leading-relaxed text-wod-bone shadow-none outline-none;
+}
+
+.application.wod-revised textarea.wod-biography:focus {
+  @apply border-wod-accent/70 shadow-none outline-none;
+}
+
+/* Focus rings */
 .application.wod-revised :is(input.wod-money, .wod-radio input):focus {
   @apply shadow-none outline outline-offset-1 outline-wod-accent/55;
 }
 
 .application.wod-revised
   :is(.wod-name, .wod-item-name, .wod-field input, .wod-field select, input.wod-pool__adjust-input):focus {
-  @apply border-b-wod-accent/70 shadow-none outline-none;
+  @apply border-b-wod-accent/80 shadow-none outline-none;
 }
 
 .application.wod-revised .wod-portrait:focus-within {
   @apply outline outline-offset-[-3px] outline-wod-accent/55;
 }
 
-.wod-columns--2 {
-  @apply grid-cols-2;
-}
-
+/* Column headings & Add/Delete buttons */
 .wod-column-heading {
-  @apply mb-1 grid grid-cols-[1fr_auto_1fr] items-center gap-1.5 before:content-wod-empty;
+  @apply mb-1.5 grid grid-cols-[1fr_auto_1fr] items-center gap-1.5 border-b border-wod-hairline/25 pb-1 before:content-wod-empty;
 }
 
 .wod-column-heading .wod-column-title {
-  @apply mb-0;
+  @apply mb-0 border-b-0 pb-0;
 }
 
 .wod-column-heading .wod-add {
@@ -592,8 +1256,15 @@
   @apply min-h-0 border-0 bg-transparent p-0 font-wod-display text-base leading-none text-wod-accent;
 }
 
+/* Centered round SVG + specialization button anchored right before dots */
 .application.wod-revised .wod-add--host {
-  @apply pointer-events-none absolute top-1/2 right-0 z-10 size-4 min-h-0 -translate-y-1/2 opacity-0;
+  --button-size: 0.875rem;
+  --input-height: 0.875rem;
+  @apply pointer-events-none inline-flex size-3.5 min-h-0 shrink-0 items-center justify-center rounded-full border border-wod-specialty/80 bg-wod-specialty/10 p-0 text-wod-specialty opacity-0 transition-[opacity,transform,background-color] duration-150;
+}
+
+.application.wod-revised .wod-add--host:hover {
+  @apply scale-110 bg-wod-specialty/25;
 }
 
 .application.wod-revised .wod-trait__delete {
@@ -607,25 +1278,30 @@
 }
 
 .wod-trait {
-  @apply relative flex flex-nowrap items-center;
+  @apply relative flex flex-nowrap items-center border-b border-wod-hairline/20 py-1;
+}
+
+.wod-trait:last-child {
+  @apply border-b-0;
 }
 
 .application.wod-revised button.wod-trait__open {
-  @apply grid h-auto min-h-0 w-full min-w-0 flex-1 grid-cols-[minmax(0,1fr)_1.5rem] items-center gap-1.5 border-0 bg-transparent p-0 text-left font-wod-body leading-tight text-wod-bone select-none;
+  @apply grid h-auto min-h-0 w-full min-w-0 flex-1 grid-cols-[minmax(0,1fr)_1.5rem] items-center gap-1.5 border-0 bg-transparent p-0 text-left font-wod-body leading-snug text-wod-bone select-none;
 }
 
 .wod-trait__name {
-  @apply min-w-0 overflow-hidden text-xs text-wod-ink uppercase tracking-wide whitespace-nowrap;
+  @apply min-w-0 overflow-hidden text-ellipsis text-[13.5px] text-wod-bone whitespace-nowrap;
 }
 
 .wod-group-title {
-  @apply mt-2 mb-0.5 border-b border-wod-hairline/75 pb-0.5 font-wod-display text-xs tracking-widest text-wod-ink uppercase;
+  @apply mt-2.5 mb-1 border-b border-wod-hairline/40 pb-0.5 font-wod-display text-[11px] tracking-widest text-wod-ink uppercase;
 }
 
 .wod-trait__cost {
-  @apply text-right font-wod-body text-xs text-wod-bone;
+  @apply text-right font-wod-mono text-xs text-wod-bone-bright;
 }
 
+/* 4+ Specialization highlight (amber = needs spec, olive = specialized) */
 .wod-host:has(wod-dots button.is-filled:nth-child(4)):hover .wod-add--host,
 .wod-host:has(wod-dots button.is-filled:nth-child(4)):focus-within .wod-add--host {
   @apply pointer-events-auto opacity-100;

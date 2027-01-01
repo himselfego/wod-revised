@@ -3,6 +3,13 @@
 
   <div class="wod-header__main">
     {{> "wod-identity"}}
+    <div class="wod-identity">
+      <label class="wod-field">
+        <span>{{localize "WOD.Field.concept"}}</span>
+        <input type="text" name="system.concept" value="{{system.concept}}" />
+      </label>
+      {{> @partial-block}}
+    </div>
     {{> "wod-status-strip"}}
   </div>
 </header>

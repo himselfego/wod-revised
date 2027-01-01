@@ -1,3 +1,4 @@
+import type { CharacterSystem } from './actor/rules';
 import type { MortalSystem } from './splat/mortal';
 import type { TraitHost, TraitItem } from './traits';
 
@@ -5,11 +6,11 @@ import find from 'lodash/find';
 import map from 'lodash/map';
 import { describe, expect, it } from 'vitest';
 
-import { secondaryAbilitiesOf, specializationsOf, traitRating } from './traits';
+import { secondaryAbilitiesOf, specializationsOf, traitBaseRating, traitBonusOf, traitRating } from './traits';
 
 const rated = (value: number): { value: number } => ({ value });
 
-const mortalSystem = (): MortalSystem => ({
+const baseCharacter = (): CharacterSystem => ({
   abilities: { brawl: rated(2), occult: rated(0) },
   abilitySet: 'revised-modern',
   attributes: {
@@ -24,13 +25,17 @@ const mortalSystem = (): MortalSystem => ({
     wits: rated(1),
   },
   concept: '',
-  demeanor: '',
   health: { boxes: [] },
-  humanity: 7,
   money: 0,
+  willpower: { permanent: 5, temporary: 2 },
+});
+
+const mortalSystem = (): MortalSystem => ({
+  ...baseCharacter(),
+  demeanor: '',
+  humanity: 7,
   nature: '',
   virtues: { conscience: rated(3), courage: rated(1), selfControl: rated(2) },
-  willpower: { permanent: 5, temporary: 2 },
 });
 
 const ITEMS: TraitItem[] = [
@@ -43,12 +48,12 @@ const ITEMS: TraitItem[] = [
   { id: 's3', name: 'Lifting', system: { targetId: 'strength', targetKind: 'attribute' }, type: 'specialization' },
 ];
 
-const host = (): TraitHost => ({
+const host = (system: CharacterSystem = mortalSystem()): TraitHost => ({
   items: {
     contents: ITEMS,
     get: (id: string) => find(ITEMS, ['id', id]),
   },
-  system: mortalSystem(),
+  system,
 });
 
 describe('trait rating', () => {
@@ -71,6 +76,41 @@ describe('trait rating', () => {
     expect(traitRating(host(), 'ability', 'missing')).toBe(0);
     expect(traitRating(host(), 'secondaryAbility', 'missing')).toBe(0);
     expect(traitRating(host(), 'secondaryAbility', 'm')).toBe(0);
+  });
+
+  it('gives 0 for humanity and virtues on a character without morality', () => {
+    const plain = host(baseCharacter());
+
+    expect(traitRating(plain, 'humanity', 'humanity')).toBe(0);
+    expect(traitRating(plain, 'virtue', 'conscience')).toBe(0);
+    expect(traitRating(plain, 'willpower', 'willpower')).toBe(5);
+  });
+
+  it('caps attributes and abilities by the character traitMax', () => {
+    const elder = host({
+      ...baseCharacter(),
+      abilities: { brawl: rated(8) },
+      attributes: { ...baseCharacter().attributes, strength: rated(9) },
+      traitMax: 7,
+    });
+
+    expect(traitRating(elder, 'attribute', 'strength')).toBe(7);
+    expect(traitRating(elder, 'ability', 'brawl')).toBe(7);
+  });
+
+  it('adds derived bonuses on top of base rating without altering base dots', () => {
+    const buffed = host({
+      ...baseCharacter(),
+      attributes: {
+        ...baseCharacter().attributes,
+        strength: { bonus: 2, effective: 7, value: 5 },
+      },
+      traitMax: 5,
+    });
+
+    expect(traitBaseRating(buffed, 'attribute', 'strength')).toBe(5);
+    expect(traitBonusOf(buffed, 'attribute', 'strength')).toBe(2);
+    expect(traitRating(buffed, 'attribute', 'strength')).toBe(7);
   });
 });
 

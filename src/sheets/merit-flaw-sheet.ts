@@ -2,11 +2,13 @@ import fromPairs from 'lodash/fromPairs';
 import isNil from 'lodash/isNil';
 import map from 'lodash/map';
 
-import { COST_MAX, COST_MIN, DIFFICULTY_MAX, DIFFICULTY_MIN, MERIT_FLAW_CATEGORY_ORDER } from '../config';
+import { isActorParent } from '../actor-parent';
+import { COST_MAX, COST_MIN, DIFFICULTY_MAX, MERIT_FLAW_CATEGORY_ORDER } from '../config';
 import { readRollModifiers, ROLL_MODIFIER_LIMITS } from '../data/feature/roll-modifier';
 import { modifierSummary, targetGroups, targetLabel } from '../dice/modifier-labels';
 import { isRecord } from '../guards';
 import { submitDataWithArtwork } from '../item-artwork';
+import { minDifficulty } from '../settings';
 import { enrichItemHtml } from './item-enrich';
 
 const ItemSheetBase = foundry.applications.api.HandlebarsApplicationMixin(
@@ -162,8 +164,9 @@ export class MeritFlawItemSheet extends ItemSheetBase {
     const context = await super._prepareContext(options);
     const { document } = this;
     const { system } = document;
+    const difficultyMin = minDifficulty();
     const enrichedDescription = await enrichItemHtml(document, system.description);
-    const modifiers = readRollModifiers(system.modifiers);
+    const modifiers = readRollModifiers(system.modifiers, difficultyMin);
 
     return {
       ...context,
@@ -178,7 +181,7 @@ export class MeritFlawItemSheet extends ItemSheetBase {
       costMin: COST_MIN,
       enrichedDescription,
       item: document,
-      modifierLimits: { ...ROLL_MODIFIER_LIMITS, difficultyMax: DIFFICULTY_MAX, difficultyMin: DIFFICULTY_MIN },
+      modifierLimits: { ...ROLL_MODIFIER_LIMITS, difficultyMax: DIFFICULTY_MAX, difficultyMin },
       modifiers: map(modifiers, modifier => ({
         ...modifier,
         setDifficulty: modifier.setDifficulty || '',
@@ -188,7 +191,7 @@ export class MeritFlawItemSheet extends ItemSheetBase {
       })),
       showModifiers: this.isEditable || modifiers.length > 0,
       system,
-      targetGroups: this.isEditable ? targetGroups() : [],
+      targetGroups: this.isEditable ? targetGroups(isActorParent(document.parent) ? document.parent : undefined) : [],
     };
   }
 
@@ -209,7 +212,7 @@ export class MeritFlawItemSheet extends ItemSheetBase {
       form,
       submitDataWithArtwork(this.document, {
         ...submitData,
-        system: { ...system, modifiers: readRollModifiers(readModifierRows(form)) },
+        system: { ...system, modifiers: readRollModifiers(readModifierRows(form), minDifficulty()) },
       }),
       options,
     );

@@ -110,7 +110,10 @@ const optionalInt = (value: unknown, min: number, max: number): number => {
   return next < min ? 0 : Math.min(next, max);
 };
 
-const readRollModifier = (entry: Record<string, unknown>): RollModifier => {
+const readRollModifier = (
+  entry: Record<string, unknown>,
+  difficultyMin: number = DIFFICULTY_MIN,
+): RollModifier => {
   const { dice, difficulty, ignoreWounds, setDifficulty, successes, targets, variable } = entry;
   const rawTargets = isArray(targets) ? targets : (isRecord(targets) ? values(targets) : []);
 
@@ -118,7 +121,7 @@ const readRollModifier = (entry: Record<string, unknown>): RollModifier => {
     dice: clamp(intOf(dice), -ROLL_MODIFIER_LIMITS.dice, ROLL_MODIFIER_LIMITS.dice),
     difficulty: clamp(intOf(difficulty), -ROLL_MODIFIER_LIMITS.difficulty, ROLL_MODIFIER_LIMITS.difficulty),
     ignoreWounds: ignoreWounds === true,
-    setDifficulty: optionalInt(setDifficulty, DIFFICULTY_MIN, DIFFICULTY_MAX),
+    setDifficulty: optionalInt(setDifficulty, difficultyMin, DIFFICULTY_MAX),
     successes: clamp(intOf(successes), 0, ROLL_MODIFIER_LIMITS.successes),
     targets: uniq(filter(rawTargets, isRollTarget)),
     variable: optionalInt(variable, 2, ROLL_MODIFIER_LIMITS.variable),
@@ -128,10 +131,10 @@ const readRollModifier = (entry: Record<string, unknown>): RollModifier => {
 /**
  * Очищает модификаторы из формы или старых данных: числа зажаты, неизвестные цели отброшены.
  */
-const readRollModifiers = (value: unknown): RollModifier[] => {
+const readRollModifiers = (value: unknown, difficultyMin: number = DIFFICULTY_MIN): RollModifier[] => {
   const entries = isArray(value) ? value : (isRecord(value) ? values(value) : []);
 
-  return map(filter(entries, isRecord), readRollModifier);
+  return map(filter(entries, isRecord), entry => readRollModifier(entry, difficultyMin));
 };
 
 /**

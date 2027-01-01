@@ -30,6 +30,7 @@ interface FormulaViewInput {
   adjust?: number;
   bonusLabel?: string;
   declared: number;
+  minDifficulty?: number;
   modifiers?: readonly ActiveModifier[];
   parts: readonly PoolPart[];
   penalty: number;
@@ -141,6 +142,7 @@ const formulaView = ({
   adjust = 0,
   bonusLabel = 'bonus',
   declared,
+  minDifficulty,
   modifiers = [],
   parts,
   penalty,
@@ -151,7 +153,11 @@ const formulaView = ({
   woundPenalty = 0,
 }: FormulaViewInput): FormulaView => {
   const totals = modifierTotals(modifiers);
-  const effective = effectiveDifficulty(totals.setDifficulty?.setDifficulty ?? declared, penalty + totals.difficulty);
+  const effective = effectiveDifficulty(
+    totals.setDifficulty?.setDifficulty ?? declared,
+    penalty + totals.difficulty,
+    minDifficulty,
+  );
   const isIgnoresWounds = totals.ignoreWounds && woundPenalty > 0;
   const woundDice = isIgnoresWounds ? 0 : Math.max(0, woundPenalty);
 

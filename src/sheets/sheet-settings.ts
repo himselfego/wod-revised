@@ -1,5 +1,8 @@
 import isNil from 'lodash/isNil';
+import map from 'lodash/map';
 import replace from 'lodash/replace';
+
+import { ABILITY_SET_IDS, isAbilitySetId } from '../config';
 
 const DialogBase = foundry.applications.api.HandlebarsApplicationMixin(
   foundry.applications.api.ApplicationV2,
@@ -32,6 +35,21 @@ const toggleSecondaryAbilities = async function (this: WodSheetSettings, event: 
   await this.render({ force: true });
 };
 
+const onAbilitySetChange = async (dialog: WodSheetSettings, select: HTMLSelectElement): Promise<void> => {
+  const { value } = select;
+
+  if (!dialog.actor.isOwner || !isAbilitySetId(value) || value === dialog.actor.system.abilitySet) {
+    return;
+  }
+
+  await dialog.actor.update({
+    system: {
+      abilitySet: value,
+    },
+  });
+  await dialog.render({ force: true });
+};
+
 class WodSheetSettings extends DialogBase {
   public static override DEFAULT_OPTIONS = {
     actions: {
@@ -57,11 +75,30 @@ class WodSheetSettings extends DialogBase {
     this.actor = actor;
   }
 
+  public override async _onRender(context: unknown, options: unknown): Promise<void> {
+    await super._onRender(context, options);
+
+    const select = this.element.querySelector('.wod-sheet-settings__select');
+
+    if (!(select instanceof HTMLSelectElement)) {
+      return;
+    }
+
+    select.addEventListener('change', () => {
+      void onAbilitySetChange(this, select);
+    });
+  }
+
   public override async _prepareContext(options: unknown): Promise<Record<string, unknown>> {
     const context = await super._prepareContext(options);
 
     return {
       ...context,
+      abilitySets: map(ABILITY_SET_IDS, id => ({
+        id,
+        label: `WOD.AbilitySet.${id}`,
+        selected: id === this.actor.system.abilitySet,
+      })),
       editable: this.actor.isOwner,
       showSecondaryAbilities: shouldShowSecondaryAbilities(this.actor),
     };

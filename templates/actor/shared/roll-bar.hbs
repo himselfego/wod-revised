@@ -1,0 +1,256 @@
+{{#if visible}}
+<div class="wod-roll-bar">
+  <div class="wod-roll-bar__row">
+    <div class="wod-roll-bar__info">
+      <div class="wod-roll-bar__formula" title="{{formulaTitle}}">
+        {{#if formula}}{{formula}}{{else}}{{localize "WOD.Roll.manualHint"}}{{/if}}
+      </div>
+      <div class="wod-roll-bar__meta">
+        <span class="wod-roll-bar__dice">{{#if isIncapacitated}}{{localize "WOD.Health.incapacitated"}}{{else}}{{poolTotal}}d10{{/if}}</span>
+        {{#if isSoak}}
+        <span class="wod-roll-bar__badge is-spec">{{localize "WOD.Field.soak"}}</span>
+        {{/if}}
+        {{#if hasEffectiveDiffBadge}}
+        <span class="wod-roll-bar__badge is-warn">{{localize "WOD.Roll.diffShort" n=effectiveDifficulty}}</span>
+        {{/if}}
+        {{#if autoSuccesses}}
+        <span class="wod-roll-bar__badge is-spec">{{localize "WOD.Roll.autoSuccesses" n=autoSuccesses}}</span>
+        {{/if}}
+        {{#if ignoresWoundsBadge}}
+        <span class="wod-roll-bar__badge is-spec">{{localize "WOD.Roll.ignoresWounds"}}</span>
+        {{/if}}
+        {{#if isUnskilledBlocked}}
+        <span class="wod-roll-bar__badge is-danger">{{localize "WOD.Roll.unskilledKnowledgeShort"}}</span>
+        {{/if}}
+        {{#each specializations as |spec|}}
+        <button
+          class="wod-roll-bar__spec{{#if spec.selected}} is-selected{{/if}}"
+          type="button"
+          data-roll-action="toggleSpecialization"
+          data-specialization="{{spec.value}}"
+          aria-pressed="{{spec.selected}}"
+          title="{{localize "WOD.Roll.specialization"}}"
+        >✦ {{spec.label}}</button>
+        {{/each}}
+      </div>
+    </div>
+
+    <div class="wod-roll-bar__controls">
+      <div class="wod-roll-bar__diff-strip" role="group" aria-label="{{localize "WOD.Roll.difficulty"}}">
+        {{#each difficulties as |option|}}
+        <button
+          class="wod-roll-bar__diff-btn{{#if option.selected}} is-selected{{/if}}"
+          type="button"
+          data-roll-action="setDifficulty"
+          data-difficulty="{{option.value}}"
+          aria-pressed="{{option.selected}}"
+        >{{option.value}}</button>
+        {{/each}}
+      </div>
+
+      {{#unless isSoak}}
+      <button
+        class="wod-roll-bar__toggle{{#if willSpendWillpower}} is-selected{{/if}}"
+        type="button"
+        data-roll-action="toggleWillpower"
+        aria-pressed="{{willSpendWillpower}}"
+        title="{{localize "WOD.Field.willpower"}} ({{localize "WOD.Roll.willpowerSuccess"}})"
+        {{#unless canSpendWillpower}}disabled{{/unless}}
+      >{{localize "WOD.Roll.wpShort"}}</button>
+      {{/unless}}
+
+      <button
+        class="wod-roll-bar__toggle{{#if isDrawerOpen}} is-selected{{/if}}"
+        type="button"
+        data-roll-action="toggleDrawer"
+        aria-expanded="{{isDrawerOpen}}"
+      >
+        <span>{{localize "WOD.Roll.modifiersShort"}}</span>
+        {{#if badgeCount}}
+        <span class="wod-roll-bar__count{{#if hasActiveCount}} is-active{{/if}}">{{badgeCount}}</span>
+        {{/if}}
+        <span aria-hidden="true">{{#if isDrawerOpen}}▴{{else}}▾{{/if}}</span>
+      </button>
+
+      <button
+        class="wod-roll-bar__submit"
+        type="button"
+        data-roll-action="submit"
+        {{#if blocked}}disabled{{/if}}
+      >{{localize "WOD.Action.roll"}}</button>
+
+      <button
+        class="wod-roll-bar__clear"
+        type="button"
+        data-roll-action="clear"
+        title="{{localize "WOD.Roll.clear"}}"
+        aria-label="{{localize "WOD.Roll.clear"}}"
+      >×</button>
+    </div>
+  </div>
+
+  {{#if isDrawerOpen}}
+  <div class="wod-roll-drawer">
+    <div class="wod-roll-drawer__head">
+      <div class="wod-roll-drawer__summary">
+        <span class="wod-roll-drawer__label">{{localize "WOD.Roll.pool"}}</span>
+        <strong>{{poolTotal}}d10</strong>
+        <span>· {{localize "WOD.Roll.difficulty"}} {{effectiveDifficulty}}</span>
+      </div>
+      <div class="wod-roll-drawer__adjust">
+        <span class="wod-roll-drawer__label">{{localize "WOD.Roll.bonusPenalty"}}</span>
+        <button
+          class="wod-roll-drawer__step"
+          type="button"
+          data-roll-action="stepAdjust"
+          data-step="-1"
+          aria-label="{{localize "WOD.Roll.decrease"}}"
+        >−</button>
+        <span class="wod-roll-drawer__adjust-val">{{adjustLabel}}</span>
+        <button
+          class="wod-roll-drawer__step"
+          type="button"
+          data-roll-action="stepAdjust"
+          data-step="1"
+          aria-label="{{localize "WOD.Roll.increase"}}"
+        >+</button>
+      </div>
+    </div>
+
+    {{#if shouldShowSkillPenalty}}
+    <p class="wod-roll-drawer__note">{{localize "WOD.Roll.unskilledSkill"}}</p>
+    {{/if}}
+    {{#if isIncapacitated}}
+    <p class="wod-roll-drawer__note">{{localize "WOD.Roll.incapacitated"}}</p>
+    {{/if}}
+    {{#if hasUnskilledKnowledge}}
+    <label class="wod-roll-drawer__allow">
+      <input
+        type="checkbox"
+        data-roll-action="toggleUnskilledKnowledge"
+        {{#if isUnskilledKnowledgeAllowed}}checked{{/if}}
+      />
+      <span>{{localize "WOD.Roll.allowUnskilled"}}</span>
+    </label>
+    {{/if}}
+
+    {{#if specializations.length}}
+    <div class="wod-roll-drawer__section">
+      <span class="wod-roll-drawer__label">{{localize "WOD.Roll.specialization"}}</span>
+      <div class="wod-roll-drawer__pills">
+        {{#each specializations as |spec|}}
+        <button
+          class="wod-roll-drawer__pill{{#if spec.selected}} is-selected{{/if}}"
+          type="button"
+          data-roll-action="toggleSpecialization"
+          data-specialization="{{spec.value}}"
+          aria-pressed="{{spec.selected}}"
+        >
+          <span>{{#if spec.selected}}◉{{else}}○{{/if}}</span>
+          <span>✦ {{spec.label}}</span>
+        </button>
+        {{/each}}
+      </div>
+    </div>
+    {{/if}}
+
+    {{#if hasModifiers}}
+    <div class="wod-roll-drawer__section">
+      <span class="wod-roll-drawer__label">{{localize "WOD.Roll.traits"}}</span>
+      {{#if relevantModifiers.length}}
+      <div class="wod-roll-drawer__pills">
+        {{#each relevantModifiers as |mod|}}
+        <div class="wod-roll-drawer__mod{{#if mod.selected}} is-selected{{/if}}">
+          <button
+            class="wod-roll-drawer__pill{{#if mod.selected}} is-selected{{/if}}"
+            type="button"
+            data-roll-action="toggleModifier"
+            data-modifier="{{mod.key}}"
+            aria-pressed="{{mod.selected}}"
+          >
+            <span>{{#if mod.selected}}☑{{else}}☐{{/if}}</span>
+            <span>{{mod.label}}</span>
+            <span class="wod-roll-drawer__pill-detail">{{mod.detail}}</span>
+          </button>
+          {{#if mod.isVariable}}
+          <span class="wod-roll-drawer__var">
+            <button
+              class="wod-roll-drawer__step"
+              type="button"
+              data-roll-action="stepModifier"
+              data-modifier="{{mod.key}}"
+              data-step="-1"
+              {{#unless mod.canDecrease}}disabled{{/unless}}
+            >−</button>
+            <span>{{mod.amount}}</span>
+            <button
+              class="wod-roll-drawer__step"
+              type="button"
+              data-roll-action="stepModifier"
+              data-modifier="{{mod.key}}"
+              data-step="1"
+              {{#unless mod.canIncrease}}disabled{{/unless}}
+            >+</button>
+          </span>
+          {{/if}}
+        </div>
+        {{/each}}
+      </div>
+      {{else}}
+      <p class="wod-roll-drawer__empty">{{localize "WOD.Roll.noRelevantTraits"}}</p>
+      {{/if}}
+
+      {{#if otherModifiersToggle}}
+      <button
+        class="wod-roll-drawer__more"
+        type="button"
+        data-roll-action="toggleOtherModifiers"
+        aria-expanded="{{showOtherModifiers}}"
+      >{{otherModifiersLabel}}</button>
+      {{#if showOtherModifiers}}
+      <div class="wod-roll-drawer__pills">
+        {{#each otherModifiers as |mod|}}
+        <div class="wod-roll-drawer__mod{{#if mod.selected}} is-selected{{/if}}">
+          <button
+            class="wod-roll-drawer__pill{{#if mod.selected}} is-selected{{/if}}"
+            type="button"
+            data-roll-action="toggleModifier"
+            data-modifier="{{mod.key}}"
+            aria-pressed="{{mod.selected}}"
+          >
+            <span>{{#if mod.selected}}☑{{else}}☐{{/if}}</span>
+            <span>{{mod.label}}</span>
+            <span class="wod-roll-drawer__pill-detail">{{mod.detail}}</span>
+          </button>
+          {{#if mod.isVariable}}
+          <span class="wod-roll-drawer__var">
+            <button
+              class="wod-roll-drawer__step"
+              type="button"
+              data-roll-action="stepModifier"
+              data-modifier="{{mod.key}}"
+              data-step="-1"
+              {{#unless mod.canDecrease}}disabled{{/unless}}
+            >−</button>
+            <span>{{mod.amount}}</span>
+            <button
+              class="wod-roll-drawer__step"
+              type="button"
+              data-roll-action="stepModifier"
+              data-modifier="{{mod.key}}"
+              data-step="1"
+              {{#unless mod.canIncrease}}disabled{{/unless}}
+            >+</button>
+          </span>
+          {{/if}}
+        </div>
+        {{/each}}
+      </div>
+      {{/if}}
+      {{/if}}
+    </div>
+    {{/if}}
+  </div>
+  {{/if}}
+</div>
+{{/if}}

@@ -1,4 +1,4 @@
-import type { AbilityCategory } from '../config';
+import type { AbilityCategory, UnskilledKnowledgeMode } from '../config';
 import type { PoolKind, PoolPart } from './pool';
 
 import clamp from 'lodash/clamp';
@@ -41,8 +41,25 @@ const isUnskilledPart = (part: PoolPart): part is UnskilledPart => {
 const unskilledStateOf = (
   category: AbilityCategory,
   isUnskilledKnowledgeAllowed: boolean,
+  knowledgeMode: UnskilledKnowledgeMode = 'block',
 ): UnskilledState => {
   if (category === 'knowledges') {
+    if (knowledgeMode === 'penalty') {
+      return {
+        blocked: false,
+        category,
+        penalty: 1,
+      };
+    }
+
+    if (knowledgeMode === 'allow') {
+      return {
+        blocked: false,
+        category,
+        penalty: 0,
+      };
+    }
+
     return {
       blocked: !isUnskilledKnowledgeAllowed,
       category,
@@ -77,9 +94,16 @@ const hasUnskilledKnowledge = (parts: readonly PoolPart[]): boolean => hasCatego
   'knowledges',
 );
 
+const isBlockedKnowledge = (
+  zeros: readonly UnskilledPart[],
+  isUnskilledKnowledgeAllowed: boolean,
+  knowledgeMode: UnskilledKnowledgeMode,
+): boolean => knowledgeMode === 'block' && !isUnskilledKnowledgeAllowed && hasCategory(zeros, 'knowledges');
+
 const resolveUnskilled = (
   parts: readonly PoolPart[],
   isUnskilledKnowledgeAllowed = false,
+  knowledgeMode: UnskilledKnowledgeMode = 'block',
 ): UnskilledState | undefined => {
   const zeros = unskilledParts(parts);
 
@@ -87,39 +111,38 @@ const resolveUnskilled = (
     return undefined;
   }
 
-  if (!isUnskilledKnowledgeAllowed && hasCategory(zeros, 'knowledges')) {
-    return unskilledStateOf('knowledges', false);
+  if (isBlockedKnowledge(zeros, isUnskilledKnowledgeAllowed, knowledgeMode)) {
+    return unskilledStateOf('knowledges', false, knowledgeMode);
   }
 
-  const open = isUnskilledKnowledgeAllowed
-    ? reject(zeros, { category: 'knowledges' })
-    : zeros;
+  const open = reject(zeros, { category: 'knowledges' });
 
   if (hasCategory(open, 'skills')) {
-    return unskilledStateOf('skills', isUnskilledKnowledgeAllowed);
+    return unskilledStateOf('skills', isUnskilledKnowledgeAllowed, knowledgeMode);
+  }
+
+  if (knowledgeMode === 'penalty' && hasCategory(zeros, 'knowledges')) {
+    return unskilledStateOf('knowledges', isUnskilledKnowledgeAllowed, knowledgeMode);
   }
 
   if (hasCategory(open, 'talents')) {
-    return unskilledStateOf('talents', isUnskilledKnowledgeAllowed);
+    return unskilledStateOf('talents', isUnskilledKnowledgeAllowed, knowledgeMode);
   }
 
-  if (hasCategory(zeros, 'knowledges')) {
-    return unskilledStateOf('knowledges', true);
-  }
-
-  return undefined;
+  return unskilledStateOf('knowledges', true, knowledgeMode);
 };
 
-const effectiveDifficulty = (declared: number, penalty = 0): number => clamp(
+const effectiveDifficulty = (declared: number, penalty = 0, min: number = DIFFICULTY_MIN): number => clamp(
   declared + penalty,
-  DIFFICULTY_MIN,
+  min,
   DIFFICULTY_MAX,
 );
 
 const shouldShowSkillPenalty = (
   declared: number,
   unskilled: UnskilledState | undefined,
-): boolean => !isNil(unskilled) && effectiveDifficulty(declared, unskilled.penalty) > declared;
+  min: number = DIFFICULTY_MIN,
+): boolean => !isNil(unskilled) && effectiveDifficulty(declared, unskilled.penalty, min) > declared;
 
 export type {
   UnskilledState,

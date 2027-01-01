@@ -1,3 +1,4 @@
+import type { SpecializationHost } from '../config';
 import type { RollModifier } from '../data/feature/roll-modifier';
 
 import compact from 'lodash/compact';
@@ -9,8 +10,8 @@ import sortBy from 'lodash/sortBy';
 import toLower from 'lodash/toLower';
 
 import {
+  abilitiesForHost,
   ABILITY_CATEGORY_ORDER,
-  activeAbilitySet,
   ATTRIBUTE_GROUP_ORDER,
   ATTRIBUTE_IDS,
   VIRTUE_IDS,
@@ -94,8 +95,8 @@ const option = (id: string): TargetOption => ({ id, label: targetLabel(id) });
 /**
  * Цели для выпадающего списка: общие, атрибуты, способности по категориям, душа.
  */
-const targetGroups = (): TargetGroup[] => {
-  const set = activeAbilitySet();
+const targetGroups = (host?: SpecializationHost): TargetGroup[] => {
+  const set = abilitiesForHost(host);
 
   return [
     { label: game.i18n.localize('WOD.Modifier.group.common'), options: [option(ANY_TARGET)] },

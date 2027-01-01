@@ -2,7 +2,7 @@
 
 <div class="wod-columns">
   {{#each abilityColumns as |column|}}
-  <div>
+  <div class="wod-col">
     <h3 class="wod-column-title">{{localize column.label}}</h3>
     <ul class="wod-rows">
       {{#each column.items as |ability|}}
@@ -10,6 +10,8 @@
         {{> "wod-stat"
           addId=ability.id
           addKind="ability"
+          bonus=ability.bonus
+          bonusLabel=ability.bonusLabel
           label=ability.label
           levelId=ability.id
           levelKey=ability.levelKey

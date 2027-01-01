@@ -17,6 +17,7 @@ import {
   ATTRIBUTE_GROUPS,
   VIRTUE_IDS,
 } from '../config';
+import { hasMorality } from '../data/actor/rules';
 import { isTraitKind, secondaryAbilitiesOf, TRAIT_KINDS, traitRating } from '../data/traits';
 
 const POOL_KINDS = TRAIT_KINDS;
@@ -137,25 +138,31 @@ const abilityParts = (actor: FoundryActor): PoolPart[] => {
   );
 };
 
-const virtueParts = (actor: FoundryActor): PoolPart[] => [
-  ...map(
-    VIRTUE_IDS,
-    id => localizedPart({
-      id,
-      kind: 'virtue',
-      labelKey: `WOD.Virtue.${id}`,
-      value: traitRating(actor, 'virtue', id),
-    }),
-  ),
-];
+const virtueParts = (actor: FoundryActor): PoolPart[] => (
+  hasMorality(actor.system)
+    ? [...map(
+        VIRTUE_IDS,
+        id => localizedPart({
+          id,
+          kind: 'virtue',
+          labelKey: `WOD.Virtue.${id}`,
+          value: traitRating(actor, 'virtue', id),
+        }),
+      )]
+    : []
+);
 
 const soulParts = (actor: FoundryActor): PoolPart[] => [
-  localizedPart({
-    id: 'humanity',
-    kind: 'humanity',
-    labelKey: 'WOD.Field.humanity',
-    value: traitRating(actor, 'humanity', 'humanity'),
-  }),
+  ...(hasMorality(actor.system)
+    ? [
+        localizedPart({
+          id: 'humanity',
+          kind: 'humanity',
+          labelKey: 'WOD.Field.humanity',
+          value: traitRating(actor, 'humanity', 'humanity'),
+        }),
+      ]
+    : []),
   localizedPart({
     id: 'willpower',
     kind: 'willpower',

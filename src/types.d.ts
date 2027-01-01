@@ -46,12 +46,26 @@ declare class FoundryItemSheetBase extends FoundryApplicationSheet {
 
 declare class FoundryTypeDataModel {
   public static defineSchema(): Record<string, unknown>;
+  public parent?: FoundryActor | FoundryItem | null;
+  public _preCreate(
+    data: Record<string, unknown>,
+    options: Record<string, unknown>,
+    user: unknown,
+  ): Promise<boolean | undefined>;
+  public _preUpdate(
+    changed: Record<string, unknown>,
+    options: Record<string, unknown>,
+    user: unknown,
+  ): Promise<boolean | undefined>;
   public prepareBaseData(): void;
+  public prepareDerivedData(): void;
+  public updateSource(data: Record<string, unknown>): void;
 }
 
 declare global {
   class FoundryActor {
     public documentName: 'Actor';
+    public hasPlayerOwner?: boolean;
     public id: string;
     public img: string;
     public isOwner: boolean;
@@ -63,8 +77,14 @@ declare global {
       get: (id: string) => FoundryItem | undefined;
     };
     public name: string;
-    public system: import('./data/splat/mortal').MortalSystem;
+    public sheet?: {
+      render: (options?: unknown) => Promise<unknown>;
+      rendered?: boolean;
+    };
+    public system: import('./data/actor/rules').CharacterSystem;
+    public type: import('./config').ActorType;
     public uuid: string;
+    public testUserPermission?: (user: unknown, permission: string) => boolean;
     public clone(
       data?: Record<string, unknown>,
       context?: Record<string, unknown>,
@@ -133,6 +153,7 @@ declare global {
         new (...args: never[]): FoundryActor;
         prototype: FoundryActor;
       };
+      trackableAttributes?: Record<string, { bar?: string[]; value?: string[] }>;
     };
     Item: {
       dataModels: Record<string, unknown>;
@@ -263,6 +284,10 @@ declare global {
     scenes: {
       contents: FoundryScene[];
     };
+    settings?: {
+      get: (namespace: string, key: string) => unknown;
+      register: (namespace: string, key: string, config: Record<string, unknown>) => void;
+    };
     user: {
       id: string;
       isGM: boolean;
@@ -275,6 +300,7 @@ declare global {
         isUnskilledKnowledgeAllowed?: boolean;
         keys: Iterable<string>;
         modifiers?: readonly import('./dice/modifiers').ActiveModifier[];
+        rollKind?: import('./config').RollKind;
         specializationId?: string;
         willSpendWillpower?: boolean;
       }) => Promise<void>;

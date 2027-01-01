@@ -1,0 +1,77 @@
+{{#> "wod-page" splat="vampire"}}
+<div class="wod-split">
+  {{#> "wod-sidebar" splatBadge=(localize "WOD.Badge.vampire") splatOrnament="❖"}}
+  <section class="wod-sidebar__section">
+    <div class="wod-sidebar__head">
+      <span class="wod-sidebar__title wod-sidebar__title--accent">{{localize "WOD.Field.bloodPool"}}</span>
+      <span class="wod-blood-readout">{{bloodPool.value}} / {{bloodPool.max}}</span>
+    </div>
+    <wod-blood-pool
+      document-uuid="{{actor.uuid}}"
+      value="{{bloodPool.value}}"
+      max="{{bloodPool.max}}"
+    ></wod-blood-pool>
+    <div class="wod-blood-meta">
+      {{localize "WOD.Field.bloodPerTurn" n=bloodPool.perTurn}}
+    </div>
+  </section>
+  {{/"wod-sidebar"}}
+
+  <div class="wod-workspace">
+    {{> "wod-tabs"}}
+    <div class="wod-roll-dock"></div>
+
+    <section
+      class="tab wod-tab {{sheetTabs.stats.cssClass}}"
+      data-group="sheet"
+      data-tab="stats"
+    >
+      <div class="wod-identity">
+        <label class="wod-field">
+          <span>{{localize "WOD.Field.concept"}}</span>
+          <input type="text" name="system.concept" value="{{system.concept}}" />
+        </label>
+        {{> "wod-archetypes"}}
+        <label class="wod-field">
+          <span>{{localize "WOD.Field.clan"}}</span>
+          <input type="text" name="system.clan" value="{{system.clan}}" />
+        </label>
+        <label class="wod-field">
+          <span>{{localize "WOD.Field.sire"}}</span>
+          <input type="text" name="system.sire" value="{{system.sire}}" />
+        </label>
+        <label class="wod-field">
+          <span>{{localize "WOD.Field.generation"}}</span>
+          <select name="system.generation">
+            {{#each generations as |generation|}}
+            <option value="{{generation.value}}" {{#if generation.selected}}selected{{/if}}>{{generation.label}}</option>
+            {{/each}}
+          </select>
+        </label>
+      </div>
+      {{> "wod-attributes"}}
+      {{> "wod-abilities"}}
+      {{> "wod-soul"}}
+      {{#if showSecondaryAbilities}}
+      {{> "wod-secondary-abilities"}}
+      {{/if}}
+    </section>
+
+    <section
+      class="tab wod-tab {{sheetTabs.advantages.cssClass}}"
+      data-group="sheet"
+      data-tab="advantages"
+    >
+      {{> "wod-merits-flaws"}}
+    </section>
+
+    <section
+      class="tab wod-tab {{sheetTabs.biography.cssClass}}"
+      data-group="sheet"
+      data-tab="biography"
+    >
+      {{> "wod-biography"}}
+    </section>
+  </div>
+</div>
+{{/"wod-page"}}

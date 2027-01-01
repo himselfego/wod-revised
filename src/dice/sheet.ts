@@ -7,6 +7,16 @@ import isNil from 'lodash/isNil';
 import { registerChatPortrait } from './chat';
 import { WodPoolDialog } from './dialog';
 import { isPoolKind, poolKey, prunePoolKeys } from './pool';
+import { INITIATIVE_TEMPLATE } from './roll';
+import {
+  isRollBarOpen,
+  openManualRollBar,
+  renderRollBar,
+  resetRollBarState,
+  ROLL_BAR_TEMPLATE,
+  setRollBarKind,
+  shouldRedrawAfterRollBarAction,
+} from './roll-bar';
 
 const DBLCLICK_MS = 250;
 
@@ -40,14 +50,42 @@ const cancelPendingToggle = (sheet: WodActorSheet): void => {
   pendingToggles.delete(sheet);
 };
 
-const syncPoolOpenButton = (sheet: WodActorSheet, canRoll: boolean, size: number): void => {
-  const open = sheet.element.querySelector('.wod-pool-open');
+const isPoolNodeSelected = (
+  node: HTMLElement,
+  pool: ReadonlySet<string>,
+  canRoll: boolean,
+): boolean => {
+  const kind = node.dataset['poolKind'];
+  const id = node.dataset['poolId'];
 
-  if (!(open instanceof HTMLElement)) {
+  return canRoll && isPoolKind(kind) && !isNil(id) && !isEmpty(id) && pool.has(poolKey(kind, id));
+};
+
+const syncPoolNode = (node: HTMLElement, pool: ReadonlySet<string>, canRoll: boolean): void => {
+  const isSelected = isPoolNodeSelected(node, pool, canRoll);
+
+  node.classList.toggle('is-poolable', canRoll);
+  node.classList.toggle('is-pooled', isSelected);
+
+  const host = node.closest('.wod-host, .wod-virtue-card, .wod-soul-row');
+
+  if (host instanceof HTMLElement) {
+    host.classList.toggle('is-pooled-host', isSelected);
+  }
+
+  if (canRoll) {
+    node.setAttribute('role', 'button');
+    node.tabIndex = 0;
+
     return;
   }
 
-  open.hidden = !canRoll || size === 0;
+  if (!isNil(node.dataset['action'])) {
+    return;
+  }
+
+  node.removeAttribute('role');
+  node.removeAttribute('tabindex');
 };
 
 const syncPoolHighlights = (sheet: WodActorSheet): void => {
@@ -61,36 +99,12 @@ const syncPoolHighlights = (sheet: WodActorSheet): void => {
   prunePoolKeys(sheet.document, pool);
 
   for (const node of sheet.element.querySelectorAll('[data-pool-kind]')) {
-    if (!(node instanceof HTMLElement)) {
-      continue;
+    if (node instanceof HTMLElement) {
+      syncPoolNode(node, pool, canRoll);
     }
-
-    const kind = node.dataset['poolKind'];
-    const id = node.dataset['poolId'];
-    const isSelected = canRoll
-      && isPoolKind(kind)
-      && !isNil(id)
-      && !isEmpty(id)
-      && pool.has(poolKey(kind, id));
-
-    node.classList.toggle('is-poolable', canRoll);
-    node.classList.toggle('is-pooled', isSelected);
-
-    if (canRoll) {
-      node.setAttribute('role', 'button');
-      node.tabIndex = 0;
-      continue;
-    }
-
-    if (!isNil(node.dataset['action'])) {
-      continue;
-    }
-
-    node.removeAttribute('role');
-    node.removeAttribute('tabindex');
   }
 
-  syncPoolOpenButton(sheet, canRoll, pool.size);
+  void renderRollBar(sheet, pool);
 };
 
 const refreshPoolUi = (sheet: WodActorSheet): void => {
@@ -106,10 +120,16 @@ const refreshPoolUi = (sheet: WodActorSheet): void => {
 const togglePoolKey = (sheet: WodActorSheet, key: string): void => {
   const pool = sheetPool(sheet);
 
+  setRollBarKind(sheet, 'standard');
+
   if (pool.has(key)) {
     pool.delete(key);
   } else {
     pool.add(key);
+  }
+
+  if (pool.size === 0) {
+    resetRollBarState(sheet);
   }
 
   refreshPoolUi(sheet);
@@ -195,7 +215,48 @@ const onPoolPointer = (sheet: WodActorSheet, event: Event): void => {
   togglePoolKey(sheet, key);
 };
 
+const clearSheetPool = (sheet: WodActorSheet): void => {
+  sheetPool(sheet).clear();
+  refreshPoolUi(sheet);
+};
+
+const didHandleRollBarClick = (sheet: WodActorSheet, event: Event): boolean => {
+  const { target } = event;
+
+  if (!(target instanceof HTMLElement)) {
+    return false;
+  }
+
+  const control = target.closest('[data-roll-action]');
+
+  if (!(control instanceof HTMLElement) || !sheet.element.contains(control)) {
+    return false;
+  }
+
+  const action = control.dataset['rollAction'];
+
+  if (isNil(action) || isEmpty(action)) {
+    return false;
+  }
+
+  event.stopPropagation();
+
+  void shouldRedrawAfterRollBarAction(sheet, action, control, sheetPool(sheet), () => {
+    clearSheetPool(sheet);
+  }).then((shouldRedraw) => {
+    if (shouldRedraw) {
+      void renderRollBar(sheet, sheetPool(sheet));
+    }
+  });
+
+  return true;
+};
+
 const onPoolClick = (sheet: WodActorSheet, event: Event): void => {
+  if (didHandleRollBarClick(sheet, event)) {
+    return;
+  }
+
   onPoolPointer(sheet, event);
 };
 
@@ -280,6 +341,36 @@ export const openPoolDialog = async (sheet: WodActorSheet): Promise<void> => {
   await dialog.render({ force: true });
 };
 
+export const toggleRollBar = (sheet: WodActorSheet): void => {
+  if (!sheet.document.isOwner) {
+    return;
+  }
+
+  const pool = sheetPool(sheet);
+
+  if (pool.size > 0 || isRollBarOpen(sheet)) {
+    resetRollBarState(sheet);
+    pool.clear();
+  } else {
+    openManualRollBar(sheet);
+  }
+
+  refreshPoolUi(sheet);
+};
+
+export const loadSoakPool = (sheet: WodActorSheet): void => {
+  if (!sheet.document.isOwner) {
+    return;
+  }
+
+  const pool = sheetPool(sheet);
+
+  pool.clear();
+  pool.add(poolKey('attribute', 'stamina'));
+  setRollBarKind(sheet, 'soak');
+  refreshPoolUi(sheet);
+};
+
 export const registerDice = (): void => {
   registerChatPortrait();
   void foundry.applications.handlebars.loadTemplates({
@@ -288,6 +379,8 @@ export const registerDice = (): void => {
   void foundry.applications.handlebars.loadTemplates([
     'systems/wod-revised/templates/chat/pool-roll.hbs',
     'systems/wod-revised/templates/dice/pool-dialog.hbs',
+    INITIATIVE_TEMPLATE,
+    ROLL_BAR_TEMPLATE,
   ]);
 };
 

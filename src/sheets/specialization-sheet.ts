@@ -4,8 +4,8 @@ import map from 'lodash/map';
 
 import { isActorParent } from '../actor-parent';
 import {
+  abilitiesForHost,
   ABILITY_CATEGORY_ORDER,
-  activeAbilitySet,
   ATTRIBUTE_GROUP_ORDER,
   ATTRIBUTE_GROUPS,
   parseSpecializationTarget,
@@ -43,7 +43,7 @@ const hostLabel = (item: FoundryItem): string => {
 
 const targetGroups = (item: FoundryItem): readonly object[] => {
   const { targetId, targetKind } = item.system;
-  const abilities = activeAbilitySet();
+  const abilities = abilitiesForHost(isActorParent(item.parent) ? item.parent : undefined);
 
   return [
     ...map(ATTRIBUTE_GROUP_ORDER, group => ({

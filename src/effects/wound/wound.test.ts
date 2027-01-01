@@ -55,6 +55,16 @@ describe('woundLevel', () => {
   it('lists every health level after bruised', () => {
     expect(map(HEALTH_LEVELS, 'id').slice(1)).toStrictEqual([...WOUND_LEVEL_IDS]);
   });
+
+  it('keeps extra bruised boxes on the left without shifting pain levels', () => {
+    const hugeTwoMarks = ['bashing', 'bashing', '', '', '', '', '', ''];
+    const hugeThreeMarks = ['bashing', 'bashing', 'bashing', '', '', '', '', ''];
+    const hugeFull = times(8, constant('lethal'));
+
+    expect(woundLevel(hugeTwoMarks)).toBeUndefined();
+    expect(woundLevel(hugeThreeMarks)).toStrictEqual({ id: 'hurt', penalty: 1 });
+    expect(woundLevel(hugeFull)).toStrictEqual({ id: 'incapacitated', penalty: undefined });
+  });
 });
 
 describe('woundStatusEffectId', () => {

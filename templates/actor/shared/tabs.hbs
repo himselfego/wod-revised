@@ -1,20 +1,76 @@
-<nav class="wod-tabs tabs" data-group="sheet">
-  {{#each sheetTabs as |tab|}}
-  <button
-    class="wod-tabs__tab {{tab.cssClass}}"
-    type="button"
-    data-action="tab"
-    data-group="{{tab.group}}"
-    data-tab="{{tab.id}}"
-  ><i class="{{tab.icon}}" aria-hidden="true"></i>{{tab.label}}</button>
-  {{/each}}
-  {{#if editable}}
-  <button
-    class="wod-tabs__settings"
-    type="button"
-    data-action="sheetSettings"
-    data-tooltip="WOD.Action.sheetSettings"
-    aria-label="{{localize "WOD.Action.sheetSettings"}}"
-  ><i class="fa-solid fa-gear" aria-hidden="true"></i></button>
-  {{/if}}
-</nav>
+<div class="wod-topbar">
+  <nav class="wod-tabs tabs" data-group="sheet">
+    {{#each sheetTabs as |tab|}}
+    <button
+      class="wod-tabs__tab {{tab.cssClass}}"
+      type="button"
+      data-action="tab"
+      data-group="{{tab.group}}"
+      data-tab="{{tab.id}}"
+    >{{tab.label}}</button>
+    {{/each}}
+  </nav>
+
+  <div class="wod-topbar__tools">
+    {{#if showMoney}}
+    <div class="wod-status-block wod-status-money">
+      <span
+        class="wod-status-block__label"
+        title="{{localize "WOD.Field.money"}}"
+        aria-label="{{localize "WOD.Field.money"}}"
+      >{{#if useMoneyIcon}}<i class="{{moneyIcon}}" aria-hidden="true"></i>{{else}}{{currencySymbol}}{{/if}}</span>
+      <input
+        class="wod-money"
+        type="text"
+        value="{{moneyLabel}}"
+        inputmode="decimal"
+        autocomplete="off"
+        size="1"
+        title="{{localize "WOD.Field.money"}}"
+        aria-label="{{localize "WOD.Field.money"}}"
+      />
+      <input class="wod-money-value" type="hidden" name="system.money" value="{{system.money}}" />
+    </div>
+    {{/if}}
+
+    <button
+      class="wod-xp-pill"
+      type="button"
+      data-action="tab"
+      data-group="sheet"
+      data-tab="biography"
+      title="{{localize "WOD.Field.experience"}}"
+    >★ {{experienceCurrent}} XP</button>
+
+    {{#if canRollPool}}
+    <button
+      class="wod-pool-open"
+      type="button"
+      data-action="openPool"
+      title="{{localize "WOD.Action.roll"}}"
+      aria-label="{{localize "WOD.Action.roll"}}"
+    ><i class="fa-solid fa-dice" aria-hidden="true"></i></button>
+    {{/if}}
+
+    {{#if editable}}
+    <button
+      class="wod-mode-btn{{#if isPlayMode}} is-locked{{/if}}"
+      type="button"
+      data-action="togglePlayMode"
+      title="{{#if isPlayMode}}{{localize "WOD.Mode.unlockHint"}}{{else}}{{localize "WOD.Mode.lockHint"}}{{/if}}"
+      aria-pressed="{{isPlayMode}}"
+    >
+      <i class="fa-solid {{#if isPlayMode}}fa-lock{{else}}fa-pen{{/if}}" aria-hidden="true"></i>
+      <span>{{#if isPlayMode}}{{localize "WOD.Mode.play"}}{{else}}{{localize "WOD.Mode.edit"}}{{/if}}</span>
+    </button>
+
+    <button
+      class="wod-tabs__settings"
+      type="button"
+      data-action="sheetSettings"
+      data-tooltip="WOD.Action.sheetSettings"
+      aria-label="{{localize "WOD.Action.sheetSettings"}}"
+    ><i class="fa-solid fa-gear" aria-hidden="true"></i></button>
+    {{/if}}
+  </div>
+</div>

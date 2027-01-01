@@ -1,6 +1,8 @@
 import map from 'lodash/map';
 
-import { ABILITY_CATEGORY_ORDER, TRAIT_MAX } from '../config';
+import { isActorParent } from '../actor-parent';
+import { ABILITY_CATEGORY_ORDER, TRAIT_CEILING } from '../config';
+import { characterTraitMax } from '../data/actor/rules';
 import { submitDataWithArtwork } from '../item-artwork';
 import { enrichItemHtml } from './item-enrich';
 
@@ -37,7 +39,7 @@ export class SecondaryAbilityItemSheet extends ItemSheetBase {
       enrichedDescription,
       item: document,
       system,
-      valueMax: TRAIT_MAX,
+      valueMax: isActorParent(document.parent) ? characterTraitMax(document.parent.system) : TRAIT_CEILING,
       valueMin: 0,
     };
   }

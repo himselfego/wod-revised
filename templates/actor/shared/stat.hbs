@@ -12,26 +12,35 @@
       {{#if itemId}}data-action="openItem" role="button" tabindex="0" title="{{itemName}}"{{/if}}
       {{#if poolKind}}data-pool-kind="{{poolKind}}" data-pool-id="{{poolId}}"{{/if}}
     >{{#if itemId}}{{itemName}}{{else}}{{localize label}}{{/if}}</span>
-    {{#if addKind}}
-    {{#if @root.editable}}
-    <button
-      class="wod-add wod-add--host"
-      type="button"
-      data-action="createItem"
-      data-type="specialization"
-      data-target-kind="{{addKind}}"
-      data-target-id="{{addId}}"
-      title="{{localize "WOD.Action.addSpecialization"}}"
-      aria-label="{{localize "WOD.Action.addSpecialization"}}"
-    >+</button>
-    {{/if}}
+    {{#if bonusLabel}}
+    <span class="wod-stat__bonus{{#if (lt bonus 0)}} is-penalty{{/if}}">{{bonusLabel}}</span>
     {{/if}}
   </span>
+  <span class="wod-stat__leader" aria-hidden="true"></span>
+  {{#if addKind}}
+  {{#if @root.editable}}
+  <button
+    class="wod-add wod-add--host"
+    type="button"
+    data-action="createItem"
+    data-type="specialization"
+    data-target-kind="{{addKind}}"
+    data-target-id="{{addId}}"
+    title="{{localize "WOD.Action.addSpecialization"}}"
+    aria-label="{{localize "WOD.Action.addSpecialization"}}"
+  >
+    <svg width="8" height="8" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+      <path d="M6 1.5v9M1.5 6h9" />
+    </svg>
+  </button>
+  {{/if}}
+  {{/if}}
   <wod-dots
     document-uuid="{{#if itemUuid}}{{itemUuid}}{{else}}{{@root.actor.uuid}}{{/if}}"
     name="{{name}}"
     value="{{value}}"
     max="{{max}}"
+    {{#if @root.isPlayMode}}locked{{/if}}
   ></wod-dots>
   {{#if itemId}}
   {{#if @root.editable}}

@@ -14,6 +14,7 @@ import join from 'lodash/join';
 import keys from 'lodash/keys';
 import map from 'lodash/map';
 import sortBy from 'lodash/sortBy';
+import times from 'lodash/times';
 import toLower from 'lodash/toLower';
 import uniq from 'lodash/uniq';
 
@@ -26,7 +27,6 @@ import {
   DEFAULT_ACTOR_IMG,
   HEALTH_ICON,
   HEALTH_LEVELS,
-  HUMANITY_MAX,
   isAbilityCategory,
   isAttributeKey,
   isSpecializationTargetKind,
@@ -38,20 +38,35 @@ import {
   SPECIALIZATION_MIN_RATING,
   specializationArtworkCategory,
   TRAIT_MAX,
-  VIRTUE_IDS,
   WILLPOWER_MAX,
   woundVignette,
 } from '../config';
-import { secondaryAbilitiesOf, specializationsOf, traitRating } from '../data/traits';
+import { characterTraitMax } from '../data/actor/rules';
+import {
+  secondaryAbilitiesOf,
+  specializationsOf,
+  traitBaseRating,
+  traitBonusOf,
+  traitRating,
+} from '../data/traits';
+import { rollInitiative } from '../dice/roll';
 import {
   bindPoolUi,
   cancelPoolItemOpen,
   disposePoolUi,
-  openPoolDialog,
+  loadSoakPool,
   syncPoolAfterTracks,
+  toggleRollBar,
 } from '../dice/sheet';
+import { woundLevel } from '../effects/wound/wound';
 import { SHEET_PATCH_OPTION, writeElementAttribute } from '../elements/wod-track';
 import { isRecord } from '../guards';
+import {
+  currencySymbol,
+  shouldShowLevelTooltips,
+  shouldShowMoney,
+  shouldShowPortraitWoundVignette,
+} from '../settings';
 import {
   abilityLevelKey,
   abilityLevelText,
@@ -65,30 +80,27 @@ const SheetBase = foundry.applications.api.HandlebarsApplicationMixin(
   foundry.applications.sheets.ActorSheetV2,
 );
 
-const CORE_TRACK_SYSTEM_KEYS = ['abilities', 'attributes', 'health', 'humanity', 'virtues', 'willpower'];
+const CORE_TRACK_SYSTEM_KEYS = ['abilities', 'attributes', 'health', 'willpower'];
 
 /*
- * `size-2.5` + `gap-0.5` у `wod-dots`. Меняете кружок — правьте и шаг.
- * Скролл вкладки классический, не overlay: без зазора лейблы ряда сжимаются.
+ * Компоновка «Досье-Хроника»: левая колонка 224px + зазор 20px + 3 книжных столбца.
+ * При 6–10 точках Старейшин добавляем шаг 11px (9px точка + 2px зазор) на столбец.
  */
-const DOT_GAP_PX = 2;
-const DOT_PX = 10;
-const SCROLLBAR_GUTTER_PX = 16;
-const SHEET_MIN_WIDTH_TEN_DOTS = 1008;
+const ELDER_DOT_STEP_PX = 11;
+const SHEET_MIN_WIDTH_FIVE_DOTS = 1040;
 const TRAIT_COLUMNS = 3;
 
 const actorSheetMinWidth = (dots: number = TRAIT_MAX): number => (
-  SHEET_MIN_WIDTH_TEN_DOTS
-  + TRAIT_COLUMNS * (DOT_PX + DOT_GAP_PX) * (dots - 10)
-  + SCROLLBAR_GUTTER_PX
+  SHEET_MIN_WIDTH_FIVE_DOTS
+  + TRAIT_COLUMNS * ELDER_DOT_STEP_PX * Math.max(0, dots - TRAIT_MAX)
 );
 
 const SHEET_TAB_GROUP = 'sheet';
-const SHEET_TAB_IDS = ['stats', 'advantages', 'status'] as const;
+const SHEET_TAB_IDS = ['stats', 'advantages', 'biography'] as const;
 const SHEET_TAB_ICONS = {
   advantages: 'fa-solid fa-scale-balanced',
+  biography: 'fa-solid fa-book-open',
   stats: 'fa-solid fa-user',
-  status: 'fa-solid fa-heart-pulse',
 } as const;
 
 const SHARED_PARTIALS: Record<string, string> = {
@@ -97,13 +109,16 @@ const SHARED_PARTIALS: Record<string, string> = {
 
 const ACTOR_PARTIALS: Record<string, string> = {
   'wod-abilities': 'systems/wod-revised/templates/actor/shared/abilities.hbs',
+  'wod-archetypes': 'systems/wod-revised/templates/actor/shared/archetypes.hbs',
   'wod-attributes': 'systems/wod-revised/templates/actor/shared/attributes.hbs',
+  'wod-biography': 'systems/wod-revised/templates/actor/shared/biography.hbs',
   'wod-header': 'systems/wod-revised/templates/actor/shared/header.hbs',
   'wod-health': 'systems/wod-revised/templates/actor/shared/health.hbs',
   'wod-identity': 'systems/wod-revised/templates/actor/shared/identity.hbs',
   'wod-merits-flaws': 'systems/wod-revised/templates/actor/shared/merits-flaws.hbs',
   'wod-portrait': 'systems/wod-revised/templates/actor/shared/portrait.hbs',
   'wod-secondary-abilities': 'systems/wod-revised/templates/actor/shared/secondary-abilities.hbs',
+  'wod-sidebar': 'systems/wod-revised/templates/actor/shared/sidebar.hbs',
   'wod-soul': 'systems/wod-revised/templates/actor/shared/soul.hbs',
   'wod-specializations': 'systems/wod-revised/templates/actor/shared/specializations.hbs',
   'wod-stat': 'systems/wod-revised/templates/actor/shared/stat.hbs',
@@ -111,6 +126,7 @@ const ACTOR_PARTIALS: Record<string, string> = {
   'wod-status-strip': 'systems/wod-revised/templates/actor/shared/status-strip.hbs',
   'wod-tabs': 'systems/wod-revised/templates/actor/shared/tabs.hbs',
   'wod-willpower': 'systems/wod-revised/templates/actor/shared/willpower.hbs',
+  'wod-willpower-track': 'systems/wod-revised/templates/actor/shared/willpower-track.hbs',
 };
 
 const prepareSheetTabs = (activeId: string): Record<string, object> => fromPairs(
@@ -146,16 +162,77 @@ const healthPenaltyLabel = (level: (typeof HEALTH_LEVELS)[number]): string => {
     return game.i18n.localize('WOD.HealthPenalty.none');
   }
 
+  if (level.penalty === 0) {
+    return '0';
+  }
+
   return `−${level.penalty}`;
 };
 
-const prepareHealthLevels = (): readonly object[] => map(HEALTH_LEVELS, level => ({
-  descKey: `WOD.HealthDesc.${level.id}`,
-  id: level.id,
-  labelKey: `WOD.Health.${level.id}`,
-  penaltyLabel: healthPenaltyLabel(level),
-  title: healthTooltip(level),
-}));
+const prepareHealthLevels = (boxCount: number = HEALTH_LEVELS.length): readonly object[] => {
+  const extraBruised = Math.max(0, boxCount - HEALTH_LEVELS.length);
+  const [bruised] = HEALTH_LEVELS;
+  const levels = [...times(extraBruised, () => bruised), ...HEALTH_LEVELS];
+
+  return map(levels, (level) => {
+    const descKey = `WOD.HealthDesc.${level.id}`;
+
+    return {
+      descKey,
+      id: level.id,
+      labelKey: `WOD.Health.${level.id}`,
+      penaltyLabel: healthPenaltyLabel(level),
+      sidebarTooltip: `${healthTooltip(level)} — ${game.i18n.localize(descKey)}`,
+      title: healthTooltip(level),
+    };
+  });
+};
+
+interface WoundDisplay {
+  badgeLabel: string;
+  isWounded: boolean;
+  penaltyShort: string;
+  summaryLabel: string;
+}
+
+const describeCurrentWound = (boxes: readonly string[]): WoundDisplay => {
+  const wound = woundLevel(boxes);
+
+  if (isNil(wound)) {
+    return {
+      badgeLabel: '',
+      isWounded: false,
+      penaltyShort: '0',
+      summaryLabel: game.i18n.localize('WOD.HealthSummary.healthy'),
+    };
+  }
+
+  const name = game.i18n.localize(`WOD.Health.${wound.id}`);
+
+  if (isNil(wound.penalty)) {
+    return {
+      badgeLabel: name,
+      isWounded: true,
+      penaltyShort: game.i18n.localize('WOD.HealthSummary.incapacitatedShort'),
+      summaryLabel: game.i18n.localize('WOD.HealthSummary.incapacitatedShort'),
+    };
+  }
+
+  return {
+    badgeLabel: `${name} −${wound.penalty}`,
+    isWounded: true,
+    penaltyShort: `−${wound.penalty}`,
+    summaryLabel: game.i18n.format('WOD.HealthSummary.penaltyDice', { n: wound.penalty }),
+  };
+};
+
+const formatTraitBonus = (bonus: number): string | undefined => {
+  if (bonus === 0) {
+    return undefined;
+  }
+
+  return bonus > 0 ? `+${bonus}` : `−${Math.abs(bonus)}`;
+};
 
 const resolveRenderOptions = (options: unknown, extra: unknown): Record<string, unknown> => {
   if (isBoolean(options)) {
@@ -256,7 +333,10 @@ const prepareMeritFlawColumns = (
   },
 );
 
-const prepareSecondaryAbilityColumns = (actor: WodActorSheet['document']): readonly object[] => map(
+const prepareSecondaryAbilityColumns = (
+  actor: WodActorSheet['document'],
+  traitMax: number,
+): readonly object[] => map(
   ABILITY_CATEGORY_ORDER,
   category => ({
     addLabel: 'WOD.Action.addSecondaryAbility',
@@ -265,7 +345,7 @@ const prepareSecondaryAbilityColumns = (actor: WodActorSheet['document']): reado
       secondaryAbilitiesOf(actor.items.contents, category),
       item => ({
         id: item.id,
-        max: TRAIT_MAX,
+        max: traitMax,
         name: item.name,
         specializations: specializationRows(actor.items.contents, 'secondaryAbility', item.id),
         uuid: item.uuid,
@@ -456,9 +536,73 @@ const openItem = async function (
   await item.sheet.render({ force: true });
 };
 
-const openPool = async function (this: WodActorSheet, event: Event): Promise<void> {
+const playModes = new WeakMap<object, boolean>();
+
+const isPlayModeOf = (sheet: WodActorSheet): boolean => playModes.get(sheet) === true;
+
+const applyPlayModeDom = (root: HTMLElement, isPlayMode: boolean): void => {
+  const page = root.querySelector('.wod-page');
+
+  if (page instanceof HTMLElement) {
+    page.classList.toggle('is-play-mode', isPlayMode);
+  }
+
+  for (const dots of root.querySelectorAll('wod-dots')) {
+    dots.toggleAttribute('locked', isPlayMode);
+  }
+
+  const button = root.querySelector('.wod-mode-btn');
+
+  if (!(button instanceof HTMLElement)) {
+    return;
+  }
+
+  button.classList.toggle('is-locked', isPlayMode);
+  button.setAttribute('aria-pressed', String(isPlayMode));
+  button.title = game.i18n.localize(isPlayMode ? 'WOD.Mode.unlockHint' : 'WOD.Mode.lockHint');
+
+  const icon = button.querySelector('i');
+  const label = button.querySelector('span');
+
+  if (icon instanceof HTMLElement) {
+    icon.className = isPlayMode ? 'fa-solid fa-lock' : 'fa-solid fa-pen';
+  }
+
+  if (label instanceof HTMLElement) {
+    label.textContent = game.i18n.localize(isPlayMode ? 'WOD.Mode.play' : 'WOD.Mode.edit');
+  }
+};
+
+const loadSoak = function (this: WodActorSheet, event: Event): void {
   event.preventDefault();
-  await openPoolDialog(this);
+  loadSoakPool(this);
+};
+
+const openPool = function (this: WodActorSheet, event: Event): void {
+  event.preventDefault();
+  toggleRollBar(this);
+};
+
+const rollSheetInitiative = async function (this: WodActorSheet, event: Event): Promise<void> {
+  event.preventDefault();
+
+  if (!this.document.isOwner) {
+    return;
+  }
+
+  await rollInitiative(this.document);
+};
+
+const togglePlayMode = function (this: WodActorSheet, event: Event): void {
+  event.preventDefault();
+
+  const isNextPlayMode = !isPlayModeOf(this);
+
+  playModes.set(this, isNextPlayMode);
+
+  if (this.element instanceof HTMLElement) {
+    applyPlayModeDom(this.element, isNextPlayMode);
+  }
 };
 
 const sheetSettings = function (this: WodActorSheet, event: Event): void {
@@ -537,8 +681,25 @@ const bindMoneyInput = (root: HTMLElement): void => {
   syncMoneyInput(input, stored, false);
 };
 
-const bindSheetMinWidth = (root: HTMLElement): void => {
-  root.style.minWidth = `${actorSheetMinWidth()}px`;
+const bindNameInput = (root: HTMLElement): void => {
+  const input = root.querySelector('textarea.wod-name');
+
+  if (!(input instanceof HTMLTextAreaElement)) {
+    return;
+  }
+
+  input.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter') {
+      return;
+    }
+
+    event.preventDefault();
+    input.blur();
+  });
+};
+
+const bindSheetMinWidth = (root: HTMLElement, minWidth: number): void => {
+  root.style.minWidth = `${minWidth}px`;
 };
 
 interface TabScroll {
@@ -586,46 +747,66 @@ type LevelKind = (typeof LEVEL_KINDS)[number];
 
 const isLevelKind = (value: string | undefined): value is LevelKind => includes(LEVEL_KINDS, value);
 
+const clearTraitLevelTip = (node: HTMLElement): void => {
+  delete node.dataset['tooltip'];
+  delete node.dataset['tooltipText'];
+};
+
+const paintTraitLevelTip = (
+  node: HTMLElement,
+  actor: WodActorSheet['document'],
+  shouldShowTips: boolean,
+): void => {
+  const kind = node.dataset['levelKind'];
+  const id = node.dataset['levelId'];
+
+  if (!isLevelKind(kind) || isNil(id) || isEmpty(id)) {
+    return;
+  }
+
+  if (!shouldShowTips) {
+    clearTraitLevelTip(node);
+
+    return;
+  }
+
+  const value = traitRating(actor, kind, id);
+  const key = kind === 'ability' ? abilityLevelKey(id, value) : attributeLevelKey(id, value);
+
+  if (isNil(key)) {
+    clearTraitLevelTip(node);
+
+    return;
+  }
+
+  const text = kind === 'ability' ? abilityLevelText(id, value) : attributeLevelText(id, value);
+
+  writeElementAttribute(node, 'data-tooltip', key);
+
+  if (isNil(text)) {
+    delete node.dataset['tooltipText'];
+
+    return;
+  }
+
+  writeElementAttribute(node, 'data-tooltip-text', text);
+};
+
 const paintTraitLevelTips = (
   root: ParentNode,
   actor: WodActorSheet['document'],
 ): void => {
+  const shouldShowTips = shouldShowLevelTooltips();
+
   for (const node of root.querySelectorAll('[data-level-kind]')) {
-    if (!(node instanceof HTMLElement)) {
-      continue;
+    if (node instanceof HTMLElement) {
+      paintTraitLevelTip(node, actor, shouldShowTips);
     }
-
-    const kind = node.dataset['levelKind'];
-    const id = node.dataset['levelId'];
-
-    if (!isLevelKind(kind) || isNil(id) || isEmpty(id)) {
-      continue;
-    }
-
-    const value = traitRating(actor, kind, id);
-    const key = kind === 'ability' ? abilityLevelKey(id, value) : attributeLevelKey(id, value);
-
-    if (isNil(key)) {
-      delete node.dataset['tooltip'];
-      delete node.dataset['tooltipText'];
-      continue;
-    }
-
-    const text = kind === 'ability' ? abilityLevelText(id, value) : attributeLevelText(id, value);
-
-    writeElementAttribute(node, 'data-tooltip', key);
-
-    if (isNil(text)) {
-      delete node.dataset['tooltipText'];
-      continue;
-    }
-
-    writeElementAttribute(node, 'data-tooltip-text', text);
   }
 };
 
 const writeWoundVignette = (root: HTMLElement, boxes: readonly string[]): void => {
-  const value = String(woundVignette(boxes));
+  const value = String(shouldShowPortraitWoundVignette() ? woundVignette(boxes) : 0);
 
   for (const portrait of root.querySelectorAll('.wod-portrait')) {
     if (!(portrait instanceof HTMLElement)) {
@@ -636,19 +817,75 @@ const writeWoundVignette = (root: HTMLElement, boxes: readonly string[]): void =
   }
 };
 
-class WodActorSheet extends SheetBase {
+const syncSidebarDisplays = (root: HTMLElement, actor: WodActorSheet['document']): void => {
+  const { system } = actor;
+  const wound = describeCurrentWound(system.health.boxes);
+  const initiative = traitRating(actor, 'attribute', 'dexterity') + traitRating(actor, 'attribute', 'wits');
+  const soak = traitRating(actor, 'attribute', 'stamina');
+
+  const woundBadge = root.querySelector('.wod-portrait__wound');
+
+  if (woundBadge instanceof HTMLElement) {
+    woundBadge.textContent = wound.badgeLabel;
+    woundBadge.hidden = isEmpty(wound.badgeLabel);
+  }
+
+  const healthSummary = root.querySelector('.wod-health-summary');
+
+  if (healthSummary instanceof HTMLElement) {
+    healthSummary.textContent = wound.summaryLabel;
+    healthSummary.classList.toggle('is-wounded', wound.isWounded);
+  }
+
+  const wpReadout = root.querySelector('.wod-willpower-readout');
+
+  if (wpReadout instanceof HTMLElement) {
+    wpReadout.textContent = `${system.willpower.temporary} / ${system.willpower.permanent}`;
+  }
+
+  const humanity: unknown = Reflect.get(system, 'humanity');
+  const soulRating = root.querySelector('.wod-soul-rating');
+
+  if (soulRating instanceof HTMLElement && isNumber(humanity)) {
+    soulRating.textContent = `${humanity}/10`;
+  }
+
+  const initNode = root.querySelector('.wod-metric-init');
+
+  if (initNode instanceof HTMLElement) {
+    initNode.textContent = `1d10 + ${initiative}`;
+  }
+
+  const soakNode = root.querySelector('.wod-metric-soak');
+
+  if (soakNode instanceof HTMLElement) {
+    soakNode.textContent = `${soak}d10`;
+  }
+
+  const woundMetric = root.querySelector('.wod-metric-wound');
+
+  if (woundMetric instanceof HTMLElement) {
+    woundMetric.textContent = wound.penaltyShort;
+    woundMetric.classList.toggle('is-wounded', wound.isWounded);
+  }
+};
+
+abstract class WodActorSheet extends SheetBase {
   public static override DEFAULT_OPTIONS = {
     actions: {
       createItem,
       deleteItem,
+      loadSoak,
       openItem,
       openPool,
+      rollInitiative: rollSheetInitiative,
       sheetSettings,
       showPortrait,
+      togglePlayMode,
     },
     classes: ['wod-revised', 'sheet', 'actor'],
     form: { submitOnChange: true },
-    position: { height: 880, width: actorSheetMinWidth() },
+    position: { height: 820, width: actorSheetMinWidth() },
     window: { resizable: true },
   };
 
@@ -670,6 +907,10 @@ class WodActorSheet extends SheetBase {
     return CORE_TRACK_SYSTEM_KEYS;
   }
 
+  protected get traitMax(): number {
+    return characterTraitMax(this.document.system);
+  }
+
   /**
    * Меню вешается на рамку окна, она живёт между перерисовками: создаём один раз.
    */
@@ -683,36 +924,58 @@ class WodActorSheet extends SheetBase {
 
   public override async _onRender(context: unknown, options: unknown): Promise<void> {
     await super._onRender(context, options);
+
+    const minWidth = actorSheetMinWidth(this.traitMax);
+
     bindMoneyInput(this.element);
-    bindSheetMinWidth(this.element);
+    bindNameInput(this.element);
+    bindSheetMinWidth(this.element, minWidth);
     bindPoolUi(this);
 
     if (this.element instanceof HTMLElement) {
+      if (this.element.offsetWidth > 0 && this.element.offsetWidth < minWidth) {
+        this.setPosition({ width: minWidth });
+      }
+
       restoreActiveTabScroll(this.element, tabScrolls.get(this));
     }
   }
 
   public override async _prepareContext(options: unknown): Promise<Record<string, unknown>> {
     const context = await super._prepareContext(options);
-    const { document } = this;
+    const { document, traitMax } = this;
     const { system } = document;
     const abilitySet = ABILITY_SETS[system.abilitySet];
+    const packedBoxes = packWoundBoxes(system.health.boxes);
+    const shouldShowTips = shouldShowLevelTooltips();
+    const currency = currencySymbol();
+    const wound = describeCurrentWound(packedBoxes);
+    const experienceCurrent = system.experience?.current ?? 0;
+    const experienceTotal = system.experience?.total ?? 0;
+    const experienceSpent = Math.max(0, experienceTotal - experienceCurrent);
+    const initiativeModifier = traitRating(document, 'attribute', 'dexterity')
+      + traitRating(document, 'attribute', 'wits');
+    const soakDice = traitRating(document, 'attribute', 'stamina');
 
     return {
       ...context,
       abilityColumns: map(ABILITY_CATEGORY_ORDER, category => ({
         category,
         items: map(abilitySet[category], (id) => {
-          const value = traitRating(document, 'ability', id);
+          const base = traitBaseRating(document, 'ability', id);
+          const effective = traitRating(document, 'ability', id);
+          const bonus = traitBonusOf(document, 'ability', id);
 
           return {
+            bonus,
+            bonusLabel: formatTraitBonus(bonus),
             id,
             label: `WOD.Ability.${id}`,
-            levelKey: abilityLevelKey(id, value),
-            levelTip: abilityLevelText(id, value),
-            max: TRAIT_MAX,
+            levelKey: shouldShowTips ? abilityLevelKey(id, effective) : undefined,
+            levelTip: shouldShowTips ? abilityLevelText(id, effective) : undefined,
+            max: traitMax,
             specializations: specializationRows(document.items.contents, 'ability', id),
-            value,
+            value: base,
           };
         }),
         label: `WOD.AbilityCategory.${category}`,
@@ -720,42 +983,53 @@ class WodActorSheet extends SheetBase {
       actor: document,
       attributeGroups: map(ATTRIBUTE_GROUP_ORDER, group => ({
         attributes: map(ATTRIBUTE_GROUPS[group], (key) => {
-          const value = traitRating(document, 'attribute', key);
+          const base = traitBaseRating(document, 'attribute', key);
+          const effective = traitRating(document, 'attribute', key);
+          const bonus = traitBonusOf(document, 'attribute', key);
 
           return {
+            bonus,
+            bonusLabel: formatTraitBonus(bonus),
             key,
             label: `WOD.Attribute.${key}`,
-            levelKey: attributeLevelKey(key, value),
-            levelTip: attributeLevelText(key, value),
-            max: TRAIT_MAX,
+            levelKey: shouldShowTips ? attributeLevelKey(key, effective) : undefined,
+            levelTip: shouldShowTips ? attributeLevelText(key, effective) : undefined,
+            max: traitMax,
             specializations: specializationRows(document.items.contents, 'attribute', key),
-            value,
+            value: base,
           };
         }),
         group,
         label: `WOD.AttributeGroup.${group}`,
       })),
       canRollPool: document.isOwner,
+      currencySymbol: currency,
+      experienceCurrent,
+      experienceSpent,
+      experienceTotal,
       hasPortrait: document.img !== DEFAULT_ACTOR_IMG && document.img !== '',
       healthIcon: HEALTH_ICON,
-      healthLevels: prepareHealthLevels(),
-      healthStates: join(packWoundBoxes(system.health.boxes), '|'),
-      humanityMax: HUMANITY_MAX,
+      healthLevels: prepareHealthLevels(packedBoxes.length),
+      healthStates: join(packedBoxes, '|'),
+      initiativeModifier,
+      isPlayMode: isPlayModeOf(this),
+      isWounded: wound.isWounded,
       meritFlawColumns: prepareMeritFlawColumns(document.items.contents),
       moneyIcon: MONEY_ICON,
       moneyLabel: formatMoneyInput(String(system.money)),
-      secondaryAbilityColumns: prepareSecondaryAbilityColumns(document),
+      secondaryAbilityColumns: prepareSecondaryAbilityColumns(document, traitMax),
       sheetTabs: prepareSheetTabs(get(this.tabGroups, SHEET_TAB_GROUP, 'stats')),
+      showMoney: shouldShowMoney(),
       showSecondaryAbilities: shouldShowSecondaryAbilities(document),
+      soakDice,
       system,
-      virtues: map(VIRTUE_IDS, key => ({
-        key,
-        label: `WOD.Virtue.${key}`,
-        max: TRAIT_MAX,
-        value: traitRating(document, 'virtue', key),
-      })),
+      traitMax,
+      useMoneyIcon: currency === '$',
       willpowerMax: WILLPOWER_MAX,
-      woundVignette: woundVignette(system.health.boxes),
+      woundBadgeLabel: wound.badgeLabel,
+      woundPenaltyShort: wound.penaltyShort,
+      woundSummaryLabel: wound.summaryLabel,
+      woundVignette: shouldShowPortraitWoundVignette() ? woundVignette(packedBoxes) : 0,
     };
   }
 
@@ -794,7 +1068,7 @@ class WodActorSheet extends SheetBase {
 
   public override setPosition(position: object = {}): unknown {
     const next = { ...(position as { height?: number; width?: number }) };
-    const minWidth = actorSheetMinWidth();
+    const minWidth = actorSheetMinWidth(this.traitMax);
 
     if (isNumber(next.width)) {
       next.width = Math.max(minWidth, next.width);
@@ -803,7 +1077,7 @@ class WodActorSheet extends SheetBase {
     const placed = super.setPosition(next);
 
     if (this.element instanceof HTMLElement) {
-      bindSheetMinWidth(this.element);
+      bindSheetMinWidth(this.element, minWidth);
     }
 
     return placed;
@@ -860,6 +1134,7 @@ class WodActorSheet extends SheetBase {
     }
 
     paintTraitLevelTips(element, document);
+    syncSidebarDisplays(element, document);
     syncPoolAfterTracks(this);
   }
 }

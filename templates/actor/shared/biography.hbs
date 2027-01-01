@@ -1,0 +1,37 @@
+<h2 class="wod-banner"><span>{{localize "WOD.Section.experience"}}</span></h2>
+
+<div class="wod-xp-grid">
+  <label class="wod-field">
+    <span>{{localize "WOD.Field.experienceCurrent"}}</span>
+    <input
+      type="number"
+      name="system.experience.current"
+      value="{{experienceCurrent}}"
+      min="0"
+      step="1"
+    />
+  </label>
+  <label class="wod-field">
+    <span>{{localize "WOD.Field.experienceTotal"}}</span>
+    <input
+      type="number"
+      name="system.experience.total"
+      value="{{experienceTotal}}"
+      min="0"
+      step="1"
+    />
+  </label>
+  <div class="wod-field">
+    <span>{{localize "WOD.Field.experienceSpent"}}</span>
+    <div class="wod-field__static">{{experienceSpent}}</div>
+  </div>
+</div>
+
+<h2 class="wod-banner"><span>{{localize "WOD.Section.biography"}}</span></h2>
+
+<textarea
+  class="wod-biography"
+  name="system.biography"
+  placeholder="{{localize "WOD.Field.biographyPlaceholder"}}"
+  aria-label="{{localize "WOD.Field.biography"}}"
+>{{system.biography}}</textarea>

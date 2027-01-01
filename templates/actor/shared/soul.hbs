@@ -1,50 +1,78 @@
-<h2 class="wod-banner"><span>{{localize "WOD.Section.soul"}}</span></h2>
+<h2 class="wod-banner"><span>{{localize "WOD.Section.soulMetrics"}}</span></h2>
 
-<div class="wod-columns">
-  <div>
-    <h3 class="wod-column-title">{{localize "WOD.Section.virtues"}}</h3>
-    <ul class="wod-rows">
-      {{#each virtues as |virtue|}}
-      <li>
-        {{> "wod-stat"
-          label=virtue.label
-          max=virtue.max
-          name=(concat "system.virtues." virtue.key ".value")
-          poolId=virtue.key
-          poolKind="virtue"
-          value=virtue.value
-        }}
-      </li>
-      {{/each}}
-    </ul>
+<div class="wod-cols-soul">
+  <div class="wod-col">
+    <h3 class="wod-column-title">{{localize "WOD.Section.moralityVirtues"}}</h3>
+    <div class="wod-soul-block">
+      <div class="wod-soul-row">
+        <span
+          class="wod-stat__name"
+          data-pool-kind="humanity"
+          data-pool-id="humanity"
+        >{{localize "WOD.Field.humanity"}}</span>
+        <span class="wod-stat__leader" aria-hidden="true"></span>
+        <wod-dots
+          document-uuid="{{actor.uuid}}"
+          name="system.humanity"
+          value="{{system.humanity}}"
+          max="{{humanityMax}}"
+          {{#if isPlayMode}}locked{{/if}}
+        ></wod-dots>
+        <span class="wod-soul-rating">{{system.humanity}}/{{humanityMax}}</span>
+      </div>
+
+      <div class="wod-virtues-grid">
+        {{#each virtues as |virtue|}}
+        <div class="wod-virtue-card">
+          <span
+            class="wod-stat__name wod-virtue-card__name"
+            data-pool-kind="virtue"
+            data-pool-id="{{virtue.key}}"
+          >{{localize virtue.label}}</span>
+          <wod-dots
+            document-uuid="{{@root.actor.uuid}}"
+            name="{{concat "system.virtues." virtue.key ".value"}}"
+            value="{{virtue.value}}"
+            max="{{virtue.max}}"
+            {{#if @root.isPlayMode}}locked{{/if}}
+          ></wod-dots>
+        </div>
+        {{/each}}
+      </div>
+    </div>
   </div>
 
-  <div class="wod-soul-tracks">
-    <div class="wod-soul-track">
-      <span
-        class="wod-soul-track__name"
-        data-pool-kind="humanity"
-        data-pool-id="humanity"
-      >{{localize "WOD.Field.humanity"}}</span>
-      <wod-dots
-        document-uuid="{{actor.uuid}}"
-        name="system.humanity"
-        value="{{system.humanity}}"
-        max="{{humanityMax}}"
-      ></wod-dots>
-    </div>
-    <div class="wod-soul-track">
-      <span
-        class="wod-soul-track__name"
-        data-pool-kind="willpower"
-        data-pool-id="willpower"
-      >{{localize "WOD.Field.willpower"}}</span>
-      <wod-dots
-        document-uuid="{{actor.uuid}}"
-        name="system.willpower.permanent"
-        value="{{system.willpower.permanent}}"
-        max="{{willpowerMax}}"
-      ></wod-dots>
+  <div class="wod-col">
+    <h3 class="wod-column-title wod-column-title--accent">{{localize "WOD.Section.metrics"}}</h3>
+    <div class="wod-metrics">
+      <button
+        class="wod-metric-btn"
+        type="button"
+        data-action="rollInitiative"
+        title="{{localize "WOD.Action.rollInitiative"}}"
+        {{#unless canRollPool}}disabled{{/unless}}
+      >
+        <span class="wod-metric__label">{{localize "WOD.Field.initiative"}}</span>
+        <span class="wod-metric__val wod-metric-init">1d10 + {{initiativeModifier}}</span>
+      </button>
+      <button
+        class="wod-metric-btn"
+        type="button"
+        data-action="loadSoak"
+        title="{{localize "WOD.Action.rollSoak"}}"
+        {{#unless canRollPool}}disabled{{/unless}}
+      >
+        <span class="wod-metric__label">{{localize "WOD.Field.soak"}}</span>
+        <span class="wod-metric__val wod-metric-soak">{{soakDice}}d10</span>
+      </button>
+      <div class="wod-metric-row">
+        <span class="wod-metric__label">{{localize "WOD.Field.traitMax"}}</span>
+        <span class="wod-metric__val">{{traitMax}} ●</span>
+      </div>
+      <div class="wod-metric-row">
+        <span class="wod-metric__label">{{localize "WOD.Field.woundPenalty"}}</span>
+        <span class="wod-metric__val wod-metric-wound{{#if isWounded}} is-wounded{{/if}}">{{woundPenaltyShort}}</span>
+      </div>
     </div>
   </div>
 </div>

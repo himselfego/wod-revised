@@ -289,6 +289,21 @@ describe('unskilled', () => {
         resolveUnskilled([part('ability', 'academics', 0, 'knowledges')], false),
       );
     });
+
+    it('supports penalty and allow modes for unskilled knowledges', () => {
+      const knowledge = [part('ability', 'academics', 0, 'knowledges')];
+
+      expect(resolveUnskilled(knowledge, false, 'penalty')).toStrictEqual({
+        blocked: false,
+        category: 'knowledges',
+        penalty: 1,
+      });
+      expect(resolveUnskilled(knowledge, false, 'allow')).toStrictEqual({
+        blocked: false,
+        category: 'knowledges',
+        penalty: 0,
+      });
+    });
   });
 
   describe('hasUnskilledKnowledge', () => {

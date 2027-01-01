@@ -7,6 +7,7 @@ export interface ActorParent {
   items: FoundryActor['items'];
   system?: {
     abilitySet?: AbilitySetId;
+    readonly traitMax?: number;
   };
   deleteEmbeddedDocuments: (embeddedName: string, ids: string[]) => Promise<unknown>;
 }

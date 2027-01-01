@@ -1,5 +1,6 @@
 import type { DamageState } from '../config';
 
+import findLastIndex from 'lodash/findLastIndex';
 import forEach from 'lodash/forEach';
 import includes from 'lodash/includes';
 import isEmpty from 'lodash/isEmpty';
@@ -50,9 +51,14 @@ export class WodHealthElement extends WodTrackElement {
 
   protected override paint(): void {
     const states = this.#readWoundStates();
+    const currentIndex = findLastIndex(states, state => !isEmpty(state));
 
     forEach(this.querySelectorAll<HTMLElement>('.wod-health-box'), (box, index) => {
       writeDamage(box, states[index] ?? '');
+    });
+
+    forEach(this.querySelectorAll<HTMLElement>('.wod-health-row'), (row, index) => {
+      row.classList.toggle('is-current-wound', currentIndex >= 0 && index === currentIndex);
     });
   }
 

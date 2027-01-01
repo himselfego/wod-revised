@@ -11,10 +11,14 @@ import { WodTrackElement } from './wod-track';
  */
 export class WodDotsElement extends WodTrackElement {
   public static get observedAttributes(): string[] {
-    return ['max', 'value'];
+    return ['locked', 'max', 'value'];
   }
 
   protected override onPointer(index: number, button: 'left' | 'right'): void {
+    if (this.#isLocked()) {
+      return;
+    }
+
     void this.#commit(index, button);
   }
 
@@ -22,7 +26,10 @@ export class WodDotsElement extends WodTrackElement {
     const cap = this.#cap();
     const filled = clamp(this.readNumber('value'), 0, cap);
     const shown = Math.max(TRAIT_MAX, cap);
+    const isLocked = this.#isLocked();
 
+    this.classList.toggle('is-elder-scale', cap > TRAIT_MAX);
+    this.classList.toggle('is-zero', filled === 0);
     this.replaceChildren();
 
     times(shown, (index) => {
@@ -36,8 +43,10 @@ export class WodDotsElement extends WodTrackElement {
         box.disabled = true;
       } else if (index < filled) {
         box.classList.add('is-filled');
+        box.disabled = isLocked;
       } else {
         box.classList.add('is-empty');
+        box.disabled = isLocked;
       }
 
       this.append(box);
@@ -72,6 +81,10 @@ export class WodDotsElement extends WodTrackElement {
     await this.updateDocument({
       [name]: next,
     });
+  }
+
+  #isLocked(): boolean {
+    return this.hasAttribute('locked') || !isNil(this.closest('.is-play-mode'));
   }
 }
 /* eslint-enable unicorn/consistent-class-member-order */

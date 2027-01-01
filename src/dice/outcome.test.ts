@@ -421,3 +421,40 @@ describe('resolvePoolOutcome automatic successes', () => {
     expect(resolvePoolOutcome([5], 6, true, [], 1).successes).toBe(2);
   });
 });
+
+describe('resolvePoolOutcome rules variants and roll kinds', () => {
+  it('never cancels hits or botches on damage and soak rolls', () => {
+    expect(resolvePoolOutcome([1, 1, 6, 8], 6, true, [10], 1, { rollKind: 'damage' })).toStrictEqual({
+      dice: [
+        { face: 1, hit: false, one: false },
+        { face: 1, hit: false, one: false },
+        { face: 6, hit: true, one: false },
+        { face: 8, hit: true, one: false },
+      ],
+      extraDice: [],
+      successes: 3,
+      verdict: 'success',
+    });
+    expect(resolvePoolOutcome([1, 1, 2], 6, false, [], 0, { rollKind: 'soak' })).toMatchObject({
+      successes: 0,
+      verdict: 'failure',
+    });
+  });
+
+  it('counts tens as two successes when doubleTens is enabled', () => {
+    expect(resolvePoolOutcome([10, 6], 6, false, [], 0, { doubleTens: true })).toMatchObject({
+      successes: 3,
+      verdict: 'success',
+    });
+    expect(resolvePoolOutcome([1, 10], 6, false, [], 0, { doubleTens: true })).toMatchObject({
+      successes: 1,
+      verdict: 'success',
+    });
+  });
+
+  it('botches when ones exceed hits under the secondEdition botch rule', () => {
+    expect(resolvePoolOutcome([1, 1, 6], 6, false, [], 0, { botchRule: 'revised' }).verdict).toBe('failure');
+    expect(resolvePoolOutcome([1, 1, 6], 6, false, [], 0, { botchRule: 'secondEdition' }).verdict).toBe('botch');
+    expect(resolvePoolOutcome([1, 6], 6, false, [], 0, { botchRule: 'secondEdition' }).verdict).toBe('failure');
+  });
+});

@@ -1,6 +1,6 @@
 import type { AbilityCategory } from '../../config';
 
-import { ABILITY_CATEGORY_ORDER, TRAIT_MAX } from '../../config';
+import { ABILITY_CATEGORY_ORDER, TRAIT_CEILING } from '../../config';
 
 const { HTMLField, NumberField, StringField } = foundry.data.fields;
 
@@ -22,7 +22,7 @@ export class SecondaryAbilityDataModel extends foundry.abstract.TypeDataModel {
       value: new NumberField({
         initial: 1,
         integer: true,
-        max: TRAIT_MAX,
+        max: TRAIT_CEILING,
         min: 0,
         required: true,
       }),

@@ -12,7 +12,13 @@ import reject from 'lodash/reject';
 import replace from 'lodash/replace';
 import some from 'lodash/some';
 
-import { DIFFICULTIES, DIFFICULTY_DEFAULT, isDifficulty } from '../config';
+import { difficultiesFor, DIFFICULTY_DEFAULT, isDifficulty } from '../config';
+import {
+  minDifficulty,
+  shouldApplyWoundPenaltyOnSoul,
+  specializationRule,
+  unskilledKnowledgeMode,
+} from '../settings';
 import { formulaView, parsePoolAdjust } from './formula';
 import { modifierSummary } from './modifier-labels';
 import { modifierAmount, modifierChoices, resolveActiveModifiers } from './modifiers';
@@ -20,7 +26,7 @@ import { resolvePoolParts } from './pool';
 import { canSpendWillpower, rollPool } from './roll';
 import { poolSpecializations, resolvePoolSpecialization } from './specializations';
 import { hasUnskilledKnowledge, resolveUnskilled, shouldShowSkillPenalty } from './unskilled';
-import { rollWound } from './wound';
+import { rollWoundForPool } from './wound';
 
 const DialogBase = foundry.applications.api.HandlebarsApplicationMixin(
   foundry.applications.api.ApplicationV2,
@@ -31,7 +37,7 @@ const setDifficulty = function (this: WodPoolDialog, event: Event, target: HTMLE
 
   const next = Number(target.dataset['difficulty']);
 
-  if (!isDifficulty(next) || next === this.difficulty) {
+  if (!isDifficulty(next, minDifficulty()) || next === this.difficulty) {
     return;
   }
 
@@ -87,11 +93,20 @@ interface DialogRollState {
 }
 
 const rollState = (dialog: WodPoolDialog): DialogRollState => {
+  const minDiff = minDifficulty();
+  const knowledgeMode = unskilledKnowledgeMode();
   const keys = dialog.host.poolKeys();
   const parts = resolvePoolParts(dialog.host.document, keys);
-  const wound = rollWound(dialog.host.document.system.health.boxes);
-  const unskilled = resolveUnskilled(parts, dialog.isUnskilledKnowledgeAllowed);
-  const spec = resolvePoolSpecialization(dialog.host.document, keys, dialog.specializationId);
+  const wound = rollWoundForPool(
+    dialog.host.document.system.health.boxes,
+    parts,
+    'standard',
+    shouldApplyWoundPenaltyOnSoul(),
+  );
+  const unskilled = resolveUnskilled(parts, dialog.isUnskilledKnowledgeAllowed, knowledgeMode);
+  const spec = specializationRule() === 'none'
+    ? undefined
+    : resolvePoolSpecialization(dialog.host.document, keys, dialog.specializationId);
   const canSpend = canSpendWillpower(dialog.host.document);
   const willSpendWillpower = canSpend && dialog.willSpendWillpower;
   const choices = modifierChoices(dialog.host.document.items.contents, parts);
@@ -100,6 +115,7 @@ const rollState = (dialog: WodPoolDialog): DialogRollState => {
     adjust: dialog.adjust,
     bonusLabel: game.i18n.localize('WOD.Roll.bonus'),
     declared: dialog.difficulty,
+    minDifficulty: minDiff,
     modifiers: active,
     parts,
     penalty: unskilled?.penalty ?? 0,
@@ -357,6 +373,10 @@ export class WodPoolDialog extends DialogBase {
       wound,
     } = rollState(this);
 
+    const minDiff = minDifficulty();
+    const specRule = specializationRule();
+    const knowledgeMode = unskilledKnowledgeMode();
+
     return {
       ...context,
       ...view,
@@ -364,21 +384,23 @@ export class WodPoolDialog extends DialogBase {
       adjustText: this.adjustText,
       blocked: (unskilled?.blocked ?? false) || wound.blocked,
       canSpendWillpower: canSpend,
-      difficulties: map(DIFFICULTIES, value => ({
+      difficulties: map(difficultiesFor(minDiff), value => ({
         selected: value === this.difficulty,
         value,
       })),
       difficulty: this.difficulty,
-      hasUnskilledKnowledge: hasUnskilledKnowledge(parts),
+      hasUnskilledKnowledge: knowledgeMode === 'block' && hasUnskilledKnowledge(parts),
       isIncapacitated: wound.blocked,
       isUnskilledBlocked: unskilled?.blocked ?? false,
       isUnskilledKnowledgeAllowed: this.isUnskilledKnowledgeAllowed,
-      shouldShowSkillPenalty: shouldShowSkillPenalty(this.difficulty, unskilled),
-      specializations: map(poolSpecializations(this.host.document, keys), option => ({
-        label: option.label,
-        selected: option.id === spec?.id,
-        value: option.id,
-      })),
+      shouldShowSkillPenalty: shouldShowSkillPenalty(this.difficulty, unskilled, minDiff),
+      specializations: specRule === 'none'
+        ? []
+        : map(poolSpecializations(this.host.document, keys), option => ({
+            label: option.label,
+            selected: option.id === spec?.id,
+            value: option.id,
+          })),
       willSpendWillpower,
     };
   }

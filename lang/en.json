@@ -1,7 +1,8 @@
 {
   "TYPES": {
     "Actor": {
-      "mortal": "Mortal"
+      "mortal": "Mortal",
+      "vampire": "Vampire"
     },
     "Item": {
       "background": "Background",
@@ -630,6 +631,8 @@
       "reorderLevel": "Drag to reorder",
       "reorderStep": "Drag to reorder",
       "roll": "Roll",
+      "rollInitiative": "Roll initiative",
+      "rollSoak": "Load soak pool (ignores wound penalties)",
       "save": "Save",
       "sheetSettings": "Sheet settings",
       "showPortrait": "Open portrait",
@@ -651,6 +654,10 @@
       "social": "Social",
       "mental": "Mental"
     },
+    "Badge": {
+      "mortal": "Mortal",
+      "vampire": "Kindred"
+    },
     "Category": {
       "mental": "Mental",
       "physical": "Physical",
@@ -667,10 +674,25 @@
       "concept": "Concept",
       "nature": "Nature",
       "demeanor": "Demeanor",
+      "clan": "Clan",
+      "sire": "Sire",
+      "generation": "Generation",
+      "generationOption": "{gen}th (max {max})",
+      "bloodPool": "Blood Pool",
+      "bloodPerTurn": "Max per turn: {n}",
       "abilitySet": "Ability set",
       "health": "Health",
       "humanity": "Humanity",
+      "initiative": "Initiative",
+      "soak": "Soak",
+      "traitMax": "Trait cap",
+      "woundPenalty": "Wound penalty",
       "experience": "Experience",
+      "experienceCurrent": "Available XP",
+      "experienceTotal": "Total XP",
+      "experienceSpent": "Spent XP",
+      "biography": "Biography",
+      "biographyPlaceholder": "Backstory, notes, haven, allies…",
       "money": "Money",
       "willpower": "Willpower",
       "willpowerPermanent": "Willpower (permanent)",
@@ -688,6 +710,7 @@
       "target": "Host"
     },
     "Family": {
+      "disciplines": "Disciplines",
       "numina": "Numina"
     },
     "Health": {
@@ -710,6 +733,17 @@
     },
     "HealthPenalty": {
       "none": "—"
+    },
+    "HealthSummary": {
+      "healthy": "No penalty",
+      "incapacitatedShort": "Incap.",
+      "penaltyDice": "−{n} die"
+    },
+    "Mode": {
+      "edit": "Edit",
+      "lockHint": "Switch to Play Mode (lock trait dots against accidental clicks)",
+      "play": "Play",
+      "unlockHint": "Return to Edit Mode"
     },
     "Modifier": {
       "title": "Roll modifiers",
@@ -752,8 +786,13 @@
       "bonus": "bonus",
       "bonusPenalty": "Bonus/penalty",
       "botch": "Botch",
+      "clear": "Clear and hide pool",
+      "diffShort": "Diff. {n}",
       "difficulty": "Difficulty",
       "incapacitated": "Incapacitated · roll not allowed",
+      "initiativeResult": "Initiative: {total}",
+      "manualHint": "Click traits or adjust dice under Modifiers",
+      "modifiersShort": "Mods",
       "penalty": "penalty",
       "empty": "Nothing selected",
       "failure": "Failure",
@@ -761,8 +800,10 @@
       "specialization": "Specialization",
       "successes": "Successes: {n}",
       "unskilledKnowledge": "Knowledge 0 · roll not allowed",
+      "unskilledKnowledgeShort": "Knowledge 0 (ST)",
       "unskilledSkill": "Skill 0 · difficulty +1",
       "willpowerSuccess": "+1 success",
+      "wpShort": "WP",
       "traits": "Traits",
       "otherTraits": "Other traits · {n}",
       "hideOtherTraits": "Hide other traits",
@@ -781,7 +822,12 @@
     "Section": {
       "attributes": "Attributes",
       "abilities": "Abilities",
+      "biography": "Biography & Notes",
+      "experience": "Experience",
+      "metrics": "Metrics",
+      "moralityVirtues": "Morality & Virtues",
       "soul": "Soul",
+      "soulMetrics": "Soul & Metrics",
       "virtues": "Virtues",
       "secondaryAbilities": "Secondary Abilities",
       "meritsFlaws": "Merits & Flaws",
@@ -794,7 +840,108 @@
       "Mortal": "Mortal Sheet",
       "Power": "Power Sheet",
       "SecondaryAbility": "Secondary Ability Sheet",
-      "Specialization": "Specialization Sheet"
+      "Specialization": "Specialization Sheet",
+      "Vampire": "Vampire Sheet"
+    },
+    "Era": {
+      "dark-ages": "Dark Ages",
+      "modern": "Modern"
+    },
+    "Settings": {
+      "botchRule": {
+        "choice": {
+          "revised": "Revised (0 hits and at least one 1)",
+          "secondEdition": "2nd Edition (more 1s than hits)"
+        },
+        "hint": "In Revised, a botch occurs only with zero initial hits and at least one 1.",
+        "name": "Botch rule"
+      },
+      "chronicle": {
+        "hint": "Shared chronicle name for this world.",
+        "name": "Chronicle"
+      },
+      "currencySymbol": {
+        "hint": "Currency symbol or unit shown next to money (e.g. $, €, £, den.).",
+        "name": "Currency"
+      },
+      "era": {
+        "hint": "Controls default ability sets per splat, starting vampire generation (13 / 12), and era options for new actors.",
+        "name": "Chronicle era"
+      },
+      "minDifficulty": {
+        "hint": "Lowest difficulty selectable in the roll dialog and modifiers (3 in core Revised).",
+        "name": "Minimum difficulty"
+      },
+      "portraitWoundVignette": {
+        "hint": "Tint the character portrait red as wounds accumulate.",
+        "name": "Portrait wound vignette"
+      },
+      "shiftQuickRoll": {
+        "hint": "Shift+click a roll or power button to roll immediately without opening the dialog.",
+        "name": "Shift+click quick roll"
+      },
+      "showLevelTooltips": {
+        "hint": "Show book level descriptions (1–10) when hovering attributes and abilities.",
+        "name": "Trait level tooltips"
+      },
+      "showMoney": {
+        "hint": "Show the money input in the actor sheet header.",
+        "name": "Show money on sheet"
+      },
+      "showWoundIcons": {
+        "choice": {
+          "all": "On all tokens",
+          "none": "Hide on all tokens",
+          "owned": "Player characters only"
+        },
+        "hint": "Controls visibility of automatic wound status icons on scene tokens.",
+        "name": "Token wound icons"
+      },
+      "specializationRule": {
+        "choice": {
+          "double": "10 counts as 2 successes (V20 / house rule)",
+          "none": "Disabled",
+          "reroll": "Reroll tens (Revised)"
+        },
+        "hint": "How an active specialization resolves rolled 10s.",
+        "name": "Specialization rule on 10s"
+      },
+      "targetDifficultyMode": {
+        "choice": {
+          "blindGM": "Blind (GM sees result against target stats)",
+          "manual": "Always manual",
+          "observer": "Auto when target is visible (Observer / GM)",
+          "open": "Always auto-fill"
+        },
+        "hint": "How powers that depend on a target's stats read difficulty from targeted tokens.",
+        "name": "Target difficulty"
+      },
+      "unifiedAbilitySet": {
+        "byEra": "By era and splat",
+        "hint": "Force one shared ability set for newly created actors of every splat.",
+        "name": "Unified ability set"
+      },
+      "unskilledKnowledge": {
+        "choice": {
+          "allow": "Allowed without penalty",
+          "block": "Blocked (Revised)",
+          "penalty": "+1 difficulty penalty"
+        },
+        "hint": "How zero-dot Knowledge rolls are handled.",
+        "name": "Unskilled Knowledge (0)"
+      },
+      "woundPenaltyOnSoul": {
+        "hint": "By Revised rules, wounds do not penalize Willpower, Virtue, or Humanity rolls.",
+        "name": "Apply wound penalty to Willpower & Virtues"
+      }
+    },
+    "Status": {
+      "frenzy": "Frenzy",
+      "grappled": "Grappled",
+      "obfuscated": "Obfuscated",
+      "prone": "Prone",
+      "rotschreck": "Rötschreck",
+      "torpor": "Torpor"
     },
     "SheetSettings": {
       "showSecondaryAbilities": "Secondary abilities",
@@ -807,6 +954,7 @@
     "Tab": {
       "stats": "Stats",
       "advantages": "Advantages",
+      "biography": "Biography",
       "status": "Status"
     },
     "Virtue": {
